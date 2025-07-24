@@ -1,0 +1,18 @@
+services:
+    pg-database:
+        image: bitnami/postgresql:17.5.0
+        ports:
+            - 5432:5432
+        environment:
+            - POSTGRESQL_USERNAME=docker
+            - POSTGRESQL_PASSWORD=docker
+        volumes:
+            - postgresql_data:/bitnami/postgresql
+        networks:
+            - trello-like-remix.net
+
+volumes:
+    postgresql_data:
+
+networks:
+    trello-like-remix.net:
