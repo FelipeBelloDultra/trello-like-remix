@@ -5,6 +5,7 @@ import { UserEmailAlreadyUsed } from "~/feature/authentication/exceptions/user-e
 import { SignUpPage } from "~/feature/authentication/pages/sign-up-page";
 import { registerSchema } from "~/feature/authentication/schemas/sign-up";
 import { createUser } from "~/feature/authentication/services/create-user.server";
+import { conflict, internalServerError, unprocessableEntity } from "~/utils/http.server";
 
 import type { Route } from "./+types/sign-up";
 
@@ -14,15 +15,10 @@ export async function action({ request }: Route.ActionArgs) {
   const isSubmissionFail = submission.status !== "success";
 
   if (isSubmissionFail) {
-    return Response.json(
-      {
-        message: "some fields are invalid, please check and try again",
-        submission: submission.reply(),
-        success: false,
-        status: 422,
-      },
-      { status: 422 },
-    );
+    return unprocessableEntity({
+      message: "some fields are invalid, please check and try again",
+      submission: submission.reply(),
+    });
   }
 
   const { email, name, password } = submission.value;
@@ -39,26 +35,14 @@ export async function action({ request }: Route.ActionArgs) {
 
   switch (result.value.constructor) {
     case UserEmailAlreadyUsed:
-      return Response.json(
-        {
-          message: result.value.message,
-          success: false,
-          status: 409,
-        },
-        { status: 409 },
-      );
+      return conflict({
+        message: result.value.message,
+      });
 
     default:
-      return Response.json(
-        {
-          message: "an unexpected error occurred.",
-          success: false,
-          status: 500,
-        },
-        {
-          status: 500,
-        },
-      );
+      return internalServerError({
+        message: "an unexpected error occurred.",
+      });
   }
 }
 

@@ -4,6 +4,7 @@ import { InvalidEmailAndPasswordCombination } from "~/feature/authentication/exc
 import { SignInPage } from "~/feature/authentication/pages/sign-in-page";
 import { loginSchema } from "~/feature/authentication/schemas/sign-in";
 import { authenticateUser } from "~/feature/authentication/services/authenticate-user.server";
+import { internalServerError, ok, unauthorized, unprocessableEntity } from "~/utils/http.server";
 
 import type { Route } from "./+types/sign-in";
 
@@ -13,48 +14,32 @@ export async function action({ request }: Route.ActionArgs) {
   const isSubmissionFail = submission.status !== "success";
 
   if (isSubmissionFail) {
-    return Response.json(
-      {
-        message: "some fields are invalid, please check and try again",
-        submission: submission.reply(),
-        success: false,
-        status: 422,
-      },
-      { status: 422 },
-    );
+    return unprocessableEntity({
+      message: "some fields are invalid, please check and try again",
+      submission: submission.reply(),
+    });
   }
 
   const result = await authenticateUser(submission.value);
   if (!result.isLeft()) {
-    return Response.json({
+    return ok({
+      message: "you are now logged in.",
       data: {
         access_token: result.value.accessToken,
       },
-      success: true,
-      status: 200,
     });
   }
 
   switch (result.value.constructor) {
     case InvalidEmailAndPasswordCombination:
-      return Response.json(
-        {
-          message: result.value.message,
-          success: false,
-          status: 401,
-        },
-        { status: 401 },
-      );
+      return unauthorized({
+        message: result.value.message,
+      });
 
     default:
-      return Response.json(
-        {
-          message: "an unexpected error occurred.",
-          success: false,
-          status: 500,
-        },
-        { status: 500 },
-      );
+      return internalServerError({
+        message: "an unexpected error occurred.",
+      });
   }
 }
 

@@ -3,6 +3,7 @@ import { parseWithZod } from "@conform-to/zod/v4";
 import { EyeIcon, EyeOffIcon, GalleryVerticalEnd, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useFetcher } from "react-router";
+import { toast } from "sonner";
 
 import { registerSchema } from "../schemas/sign-up";
 
@@ -10,12 +11,15 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 
+import type { RegisterSchema } from "../schemas/sign-up/types";
+import type { ApiResponse } from "~/utils/http.server";
+
 export function RegisterForm() {
   const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
-  const fetcher = useFetcher();
+  const fetcher = useFetcher<ApiResponse<RegisterSchema>>();
   const [form, fields] = useForm({
     onValidate: ({ formData }) => parseWithZod(formData, { schema: registerSchema }),
-    lastResult: fetcher.data?.submission,
+    lastResult: fetcher.data?.success === false ? fetcher.data.submission : undefined,
     shouldValidate: "onSubmit",
     shouldRevalidate: "onInput",
     defaultValue: {
@@ -30,7 +34,15 @@ export function RegisterForm() {
   const shouldDisableButton = isSubmitting || !isFormValid;
 
   useEffect(() => {
-    console.log("here");
+    const fetcherData = fetcher?.data;
+    if (!fetcherData) return;
+
+    const toastMessage = fetcherData.message;
+    if (fetcherData.success) return;
+
+    toast.error("Oops! Something went wrong", {
+      description: toastMessage,
+    });
   }, [fetcher.data]);
 
   const handleToggleInputPasswordVisibility = () => setIsPasswordVisible((prev) => !prev);
