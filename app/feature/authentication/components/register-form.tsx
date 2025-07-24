@@ -1,7 +1,7 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod/v4";
 import { EyeIcon, EyeOffIcon, GalleryVerticalEnd, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useFetcher } from "react-router";
 
 import { registerSchema } from "../schemas/sign-up";
@@ -13,9 +13,9 @@ import { Label } from "~/components/ui/label";
 export function RegisterForm() {
   const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
   const fetcher = useFetcher();
-  // const isFetching = fetcher.state !== "idle";
   const [form, fields] = useForm({
     onValidate: ({ formData }) => parseWithZod(formData, { schema: registerSchema }),
+    lastResult: fetcher.data?.submission,
     shouldValidate: "onSubmit",
     shouldRevalidate: "onInput",
     defaultValue: {
@@ -28,6 +28,11 @@ export function RegisterForm() {
   const isSubmitting = fetcher.state !== "idle";
   const isFormValid = form.valid;
   const shouldDisableButton = isSubmitting || !isFormValid;
+
+  useEffect(() => {
+    console.log("here");
+  }, [fetcher.data]);
+
   const handleToggleInputPasswordVisibility = () => setIsPasswordVisible((prev) => !prev);
 
   return (

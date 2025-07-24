@@ -1,4 +1,6 @@
-import { UserNotFoundError } from "../exceptions/user-not-found-error";
+import { compare } from "bcryptjs";
+
+import { InvalidEmailAndPasswordCombination } from "../exceptions/invalid-email-and-password-combination";
 
 import { left, right } from "~/core/either";
 import { prisma } from "~/lib/prisma.server";
@@ -6,15 +8,24 @@ import { prisma } from "~/lib/prisma.server";
 import type { LoginSchema } from "../schemas/sign-in/types";
 import type { Either } from "~/core/either";
 
-type Result = Either<UserNotFoundError, boolean>;
+type OnError = InvalidEmailAndPasswordCombination;
+type OnSuccess = {
+  accessToken: string;
+};
+type Result = Either<OnError, OnSuccess>;
 
 export async function authenticateUser(data: LoginSchema): Promise<Result> {
-  const userEmail = await prisma.user.findUnique({
+  const userFromEmail = await prisma.user.findUnique({
     where: {
       email: data.email,
     },
   });
-  if (!userEmail) return left(new UserNotFoundError());
+  const passwordHash = userFromEmail?.passwordHash ?? "_";
+  const passwordMatches = await compare(data.password, passwordHash);
 
-  return right(true);
+  if (!userFromEmail || !passwordMatches) return left(new InvalidEmailAndPasswordCombination());
+
+  return right({
+    accessToken: "",
+  });
 }

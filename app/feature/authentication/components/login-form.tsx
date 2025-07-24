@@ -26,6 +26,7 @@ export function LoginForm() {
   const shouldFocusEmail = Boolean(!email);
   const [form, fields] = useForm({
     onValidate: ({ formData }) => parseWithZod(formData, { schema: loginSchema }),
+    lastResult: fetcher.data?.submission,
     shouldValidate: "onSubmit",
     shouldRevalidate: "onInput",
     defaultValue: {
