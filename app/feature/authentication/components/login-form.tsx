@@ -44,9 +44,11 @@ export function LoginForm() {
 
           <div className="text-center text-sm">
             Don&apos;t have an account?{" "}
-            <Link className="underline underline-offset-4" to="/sign-up">
-              Sign up
-            </Link>
+            <Button variant="link" asChild size="sm" className="px-1">
+              <Link className="underline underline-offset-4" to="/sign-up">
+                Register
+              </Link>
+            </Button>
           </div>
         </div>
 
