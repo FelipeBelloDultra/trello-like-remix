@@ -1,0 +1,147 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String  @id @default(uuid())
+  email        String  @unique
+  passwordHash String  @map("password_hash")
+  name         String
+  avatarUrl    String? @map("avatar_url")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt
+
+  boardMembers BoardMember[]
+
+  @@map("users")
+}
+
+model Board {
+  id    String @id @default(uuid())
+  title String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roles   Role[]
+  members BoardMember[]
+  columns Column[]
+
+  @@map("boards")
+}
+
+model Role {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+  boardId     String  @map("role_id")
+
+  board       Board            @relation(fields: [boardId], references: [id])
+  permissions RolePermission[]
+  members     BoardMember[]
+
+  @@unique([boardId, name])
+  @@map("roles")
+}
+
+model Permission {
+  id          String  @id @default(uuid())
+  name        String
+  action      String  @unique
+  description String?
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id         String     @id @default(uuid())
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  roleId       String @map("role_id")
+  permissionId String @map("permission_id")
+
+  @@unique([roleId, permissionId])
+  @@map("role_has_permission")
+}
+
+model BoardMember {
+  id       String   @id @default(uuid())
+  user     User     @relation(fields: [userId], references: [id])
+  board    Board    @relation(fields: [boardId], references: [id])
+  role     Role     @relation(fields: [roleId], references: [id])
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  userId   String
+  boardId  String
+  roleId   String
+  tasks    Task[]
+  comments Comment[]
+
+  @@unique([userId, boardId])
+  @@map("board_members")
+}
+
+model Column {
+  id      String @id @default(uuid())
+  title   String
+  order   Int
+  boardId String @map("board_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt
+
+  board Board  @relation(fields: [boardId], references: [id])
+  tasks Task[]
+
+  @@map("columns")
+}
+
+model Task {
+  id          String    @id @default(uuid())
+  title       String
+  description String?
+  order       Int
+  columnId    String    @map("column_id")
+  assigneeId  String?   @map("assignee_id")
+  dueDate     DateTime? @map("due_date")
+  startDate   DateTime? @map("start_date")
+
+  column   Column       @relation(fields: [columnId], references: [id])
+  assignee BoardMember? @relation(fields: [assigneeId], references: [id])
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt
+  comments  Comment[]
+
+  @@map("tasks")
+}
+
+model Comment {
+  id       String @id @default(uuid())
+  taskId   String @map("task_id")
+  authorId String @map("author_id")
+  content  String
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  task   Task        @relation(fields: [taskId], references: [id])
+  author BoardMember @relation(fields: [authorId], references: [id])
+
+  @@map("comments")
+}
