@@ -15,12 +15,7 @@ export function LoginForm() {
   const fetcher = useFetcher();
   // const isFetching = fetcher.state !== "idle";
   const [form, fields] = useForm({
-    onValidate: ({ formData }) => {
-      const data = Object.fromEntries(formData.entries());
-      console.log(data);
-      console.log("formData sent", parseWithZod(formData, { schema: loginSchema }));
-      return parseWithZod(formData, { schema: loginSchema });
-    },
+    onValidate: ({ formData }) => parseWithZod(formData, { schema: loginSchema }),
     shouldValidate: "onSubmit",
     shouldRevalidate: "onInput",
     defaultValue: {
