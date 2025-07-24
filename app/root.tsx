@@ -1,4 +1,14 @@
+import {
+  CheckCircleIcon,
+  CircleAlertIcon,
+  CircleXIcon,
+  LoaderCircleIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+
+import { Toaster } from "./components/ui/sonner";
 
 import type { Route } from "./+types/root";
 
@@ -28,6 +38,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
+        <Toaster
+          position="bottom-right"
+          duration={2500} // 2.5 seconds
+          icons={{
+            success: <CheckCircleIcon className="size-5 text-primary" />,
+            error: <CircleXIcon className="size-5 text-destructive" />,
+            warning: <TriangleAlertIcon className="size-5 text-yellow-500" />,
+            info: <CircleAlertIcon className="size-5 text-blue-500" />,
+            loading: <LoaderCircleIcon className="size-5 animate-spin" />,
+            close: <XIcon className="size-3" />,
+          }}
+        />
         <ScrollRestoration />
         <Scripts />
       </body>
