@@ -5,6 +5,12 @@ const config = {
   tabWidth: 2,
   semi: true,
   singleQuote: false,
+  overrides: [
+    {
+      files: ["*.yml", "*.yaml", "*.json"],
+      options: { tabWidth: 4 },
+    },
+  ],
 };
 
 export default config;
