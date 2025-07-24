@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod/v4";
-import { EyeIcon, EyeOffIcon, GalleryVerticalEnd } from "lucide-react";
+import { EyeIcon, EyeOffIcon, GalleryVerticalEnd, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useFetcher } from "react-router";
 
@@ -25,6 +25,9 @@ export function RegisterForm() {
     },
   });
 
+  const isSubmitting = fetcher.state !== "idle";
+  const isFormValid = form.valid;
+  const shouldDisableButton = isSubmitting || !isFormValid;
   const handleToggleInputPasswordVisibility = () => setIsPasswordVisible((prev) => !prev);
 
   return (
@@ -57,6 +60,7 @@ export function RegisterForm() {
           <div className="grid gap-3">
             <Label htmlFor={fields.name.id}>Name</Label>
             <Input
+              autoFocus
               placeholder="John Doe"
               {...getInputProps(fields.name, {
                 type: "text",
@@ -116,8 +120,15 @@ export function RegisterForm() {
             ) : null}
           </div>
 
-          <Button type="submit" className="w-full">
-            Create account
+          <Button type="submit" className="w-full" disabled={shouldDisableButton}>
+            {isSubmitting ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="animate-spin" size={16} />
+                Creating your account...
+              </span>
+            ) : (
+              "Create account"
+            )}
           </Button>
         </div>
       </div>

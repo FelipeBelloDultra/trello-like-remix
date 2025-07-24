@@ -1,8 +1,9 @@
 import { getFormProps, getInputProps, useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod/v4";
-import { EyeIcon, EyeOffIcon, GalleryVerticalEnd } from "lucide-react";
+import { EyeIcon, EyeOffIcon, GalleryVerticalEnd, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { Link, useFetcher } from "react-router";
+import { Link, useFetcher, useSearchParams } from "react-router";
+import { z } from "zod";
 
 import { loginSchema } from "../schemas/sign-in";
 
@@ -10,20 +11,32 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 
+function validateEmailFromSearchParam(email: string | null): string {
+  if (!email) return "";
+
+  const result = z.email().safeParse(email);
+  return result.success ? result.data : "";
+}
+
 export function LoginForm() {
   const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
   const fetcher = useFetcher();
-  // const isFetching = fetcher.state !== "idle";
+  const [searchParams] = useSearchParams();
+  const email = validateEmailFromSearchParam(searchParams.get("email"));
+  const shouldFocusEmail = Boolean(!email);
   const [form, fields] = useForm({
     onValidate: ({ formData }) => parseWithZod(formData, { schema: loginSchema }),
     shouldValidate: "onSubmit",
     shouldRevalidate: "onInput",
     defaultValue: {
-      email: "",
+      email,
       password: "",
     },
   });
 
+  const isSubmitting = fetcher.state !== "idle";
+  const isFormValid = form.valid;
+  const shouldDisableButton = isSubmitting || !isFormValid;
   const handleToggleInputPasswordVisibility = () => setIsPasswordVisible((prev) => !prev);
 
   return (
@@ -57,6 +70,7 @@ export function LoginForm() {
             <Label htmlFor={fields.email.id}>Email</Label>
             <Input
               placeholder="email@example.com"
+              autoFocus={shouldFocusEmail}
               {...getInputProps(fields.email, {
                 type: "email",
               })}
@@ -73,6 +87,7 @@ export function LoginForm() {
             <div className="relative">
               <Input
                 placeholder="Password"
+                autoFocus={!shouldFocusEmail}
                 className="pe-9"
                 {...getInputProps(fields.password, {
                   type: isPasswordVisible ? "text" : "password",
@@ -100,8 +115,15 @@ export function LoginForm() {
             ) : null}
           </div>
 
-          <Button type="submit" className="w-full">
-            Login
+          <Button type="submit" className="w-full" disabled={shouldDisableButton}>
+            {isSubmitting ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="animate-spin" size={16} />
+                Logging in...
+              </span>
+            ) : (
+              "Login"
+            )}
           </Button>
         </div>
 
