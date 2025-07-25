@@ -1,8 +1,8 @@
-import { getFormProps, getInputProps, useForm } from "@conform-to/react";
-import { parseWithZod } from "@conform-to/zod/v4";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { EyeIcon, EyeOffIcon, GalleryVerticalEnd, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useFetcher } from "react-router";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { registerSchema } from "../schemas/sign-up";
@@ -10,47 +10,55 @@ import { registerSchema } from "../schemas/sign-up";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { signUp } from "~/lib/auth.client";
 
 import type { RegisterSchema } from "../schemas/sign-up/types";
-import type { ApiResponse } from "~/utils/http.server";
 
 export function RegisterForm() {
+  const navigate = useNavigate();
   const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
-  const fetcher = useFetcher<ApiResponse<RegisterSchema>>();
-  const [form, fields] = useForm({
-    onValidate: ({ formData }) => parseWithZod(formData, { schema: registerSchema }),
-    lastResult: fetcher.data?.success === false ? fetcher.data.submission : undefined,
-    shouldValidate: "onSubmit",
-    shouldRevalidate: "onInput",
-    defaultValue: {
+  const {
+    formState: { errors, isValid, isSubmitting },
+    register,
+    handleSubmit,
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
       name: "",
       email: "",
       password: "",
     },
   });
 
-  const isSubmitting = fetcher.state !== "idle";
-  const isFormValid = form.valid;
+  const isFormValid = isValid;
   const shouldDisableButton = isSubmitting || !isFormValid;
-
-  useEffect(() => {
-    const fetcherData = fetcher?.data;
-    if (!fetcherData) return;
-
-    const toastMessage = fetcherData.message;
-    if (fetcherData.success) return;
-
-    toast.error("Oops! Something went wrong", {
-      description: toastMessage,
-    });
-  }, [fetcher.data]);
 
   const handleToggleInputPasswordVisibility = () => setIsPasswordVisible((prev) => !prev);
 
-  return (
-    <fetcher.Form method="POST" {...getFormProps(form)}>
-      <input type="hidden" name="intent" value="register" />
+  async function onSubmitForm(data: RegisterSchema) {
+    const { name, email, password } = data;
+    await new Promise<void>((resolve, reject) => {
+      signUp.email(
+        { name, email, password },
+        {
+          onSuccess: async () => {
+            toast.success("Your account has been created successfully. Welcome!");
+            await navigate(`/?email=${email}`);
+            resolve();
+          },
+          onError: (ctx) => {
+            toast.error("Oops! Something went wrong.", {
+              description: ctx.error.message,
+            });
+            reject(ctx.error);
+          },
+        },
+      );
+    });
+  }
 
+  return (
+    <form onSubmit={handleSubmit(onSubmitForm)}>
       <div className="flex flex-col gap-6">
         <div className="flex flex-col items-center gap-2">
           <div className="flex flex-col items-center gap-2 font-medium">
@@ -75,45 +83,47 @@ export function RegisterForm() {
 
         <div className="flex flex-col gap-6">
           <div className="grid gap-3">
-            <Label htmlFor={fields.name.id}>Name</Label>
+            <Label htmlFor="name">Name</Label>
             <Input
+              id="name"
               autoFocus
+              aria-invalid={!!errors.name?.message}
               placeholder="John Doe"
-              {...getInputProps(fields.name, {
-                type: "text",
-              })}
+              {...register("name")}
             />
-            {fields.name.errors ? (
+            {errors.name?.message ? (
               <p className="text-destructive text-xs" role="alert" aria-live="polite">
-                {fields.name.errors[0]}
+                {errors.name.message}
               </p>
             ) : null}
           </div>
 
           <div className="grid gap-3">
-            <Label htmlFor={fields.email.id}>Email</Label>
+            <Label htmlFor="email">Email</Label>
             <Input
+              aria-invalid={!!errors.email?.message}
               placeholder="email@example.com"
-              {...getInputProps(fields.email, {
-                type: "email",
-              })}
+              type="email"
+              id="email"
+              {...register("email")}
             />
-            {fields.email.errors ? (
+            {errors.email?.message ? (
               <p className="text-destructive text-xs" role="alert" aria-live="polite">
-                {fields.email.errors[0]}
+                {errors.email.message}
               </p>
             ) : null}
           </div>
 
           <div className="grid gap-3">
-            <Label htmlFor={fields.password.id}>Password</Label>
+            <Label htmlFor="password">Password</Label>
             <div className="relative">
               <Input
                 placeholder="Password"
                 className="pe-9"
-                {...getInputProps(fields.password, {
-                  type: isPasswordVisible ? "text" : "password",
-                })}
+                aria-invalid={!!errors.password?.message}
+                type={isPasswordVisible ? "text" : "password"}
+                id="password"
+                {...register("password")}
               />
               <button
                 className="text-muted-foreground/80 hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 absolute inset-y-0 end-0 flex h-full w-9 items-center justify-center rounded-e-md transition-[color,box-shadow] outline-none focus:z-10 focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
@@ -130,9 +140,9 @@ export function RegisterForm() {
                 )}
               </button>
             </div>
-            {fields.password.errors ? (
+            {errors.password?.message ? (
               <p className="text-destructive text-xs" role="alert" aria-live="polite">
-                {fields.password.errors[0]}
+                {errors.password.message}
               </p>
             ) : null}
           </div>
@@ -149,6 +159,6 @@ export function RegisterForm() {
           </Button>
         </div>
       </div>
-    </fetcher.Form>
+    </form>
   );
 }
