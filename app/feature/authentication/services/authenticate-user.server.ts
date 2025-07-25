@@ -1,5 +1,6 @@
 import { compare } from "bcryptjs";
 
+import { generateJwt } from "./generate-jwt.server";
 import { InvalidEmailAndPasswordCombination } from "../exceptions/invalid-email-and-password-combination";
 
 import { left, right } from "~/core/either";
@@ -25,7 +26,9 @@ export async function authenticateUser(data: LoginSchema): Promise<Result> {
 
   if (!userFromEmail || !passwordMatches) return left(new InvalidEmailAndPasswordCombination());
 
+  const token = generateJwt(userFromEmail.id);
+
   return right({
-    accessToken: "",
+    accessToken: token,
   });
 }
