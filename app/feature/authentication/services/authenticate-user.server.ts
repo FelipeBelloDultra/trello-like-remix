@@ -1,10 +1,4 @@
-import { compare } from "bcryptjs";
-
-import { InvalidEmailAndPasswordCombination } from "../exceptions/invalid-email-and-password-combination";
-
-import { left, right } from "~/core/either";
-import { prisma } from "~/lib/prisma.server";
-
+import type { InvalidEmailAndPasswordCombination } from "../exceptions/invalid-email-and-password-combination";
 import type { LoginSchema } from "../schemas/sign-in/types";
 import type { Either } from "~/core/either";
 
@@ -15,17 +9,20 @@ type OnSuccess = {
 type Result = Either<OnError, OnSuccess>;
 
 export async function authenticateUser(data: LoginSchema): Promise<Result> {
-  const userFromEmail = await prisma.user.findUnique({
-    where: {
-      email: data.email,
-    },
-  });
-  const passwordHash = userFromEmail?.passwordHash ?? "_";
-  const passwordMatches = await compare(data.password, passwordHash);
+  console.log(data);
 
-  if (!userFromEmail || !passwordMatches) return left(new InvalidEmailAndPasswordCombination());
-
-  return right({
-    accessToken: "",
-  });
+  throw new Error("method not implemented yet");
+  // const userFromEmail = await prisma.user.findUnique({
+  //   where: {
+  //     email: data.email,
+  //   },
+  // });
+  // const passwordHash = userFromEmail?.passwordHash ?? "_";
+  // const passwordMatches = await compare(data.password, passwordHash);
+  //
+  // if (!userFromEmail || !passwordMatches) return left(new InvalidEmailAndPasswordCombination());
+  //
+  // return right({
+  //   accessToken: "",
+  // });
 }
