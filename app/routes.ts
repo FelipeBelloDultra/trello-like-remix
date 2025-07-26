@@ -4,6 +4,7 @@ import type { RouteConfig } from "@react-router/dev/routes";
 
 export default [
   route("/api/auth/*", "routes/api/auth.ts"),
+  route("/api/trpc/*", "routes/api/trpc.ts"),
 
   layout("layouts/public-layout.tsx", [index("routes/sign-in.tsx"), route("/sign-up", "routes/sign-up.tsx")]),
   layout("layouts/dashboard-layout.tsx", [
