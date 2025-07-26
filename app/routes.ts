@@ -11,5 +11,5 @@ export default [
     ...prefix("dash", [index("routes/example.tsx"), route("/example-2", "routes/example-2.tsx")]),
   ]),
 
-  route("*", "catchall.tsx"),
+  route("*", "routes/catchall.tsx"),
 ] satisfies RouteConfig;
