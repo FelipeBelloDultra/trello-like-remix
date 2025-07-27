@@ -8,7 +8,11 @@ export default [
 
   layout("layouts/public-layout.tsx", [index("routes/sign-in.tsx"), route("/sign-up", "routes/sign-up.tsx")]),
   layout("layouts/dashboard-layout.tsx", [
-    ...prefix("dash", [index("routes/example.tsx"), route("/example-2", "routes/example-2.tsx")]),
+    ...prefix("dash", [
+      index("routes/example.tsx"),
+      route("/example-2", "routes/example-2.tsx"),
+      route("/example-3", "routes/dashboard.tsx"),
+    ]),
   ]),
 
   route("*", "routes/catchall.tsx"),

@@ -43,13 +43,5 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
     });
   }, []);
 
-  return (
-    <div>
-      {JSON.stringify(loaderData, null, 2)}
-
-      <p> AuthenticatedLayout</p>
-
-      <Outlet />
-    </div>
-  );
+  return <Outlet />;
 }
