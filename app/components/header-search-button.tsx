@@ -26,7 +26,7 @@ export function HeaderSearchButton() {
         onClick={() => setOpen((prevState) => !prevState)}
       >
         Search
-        <kbd className="bg-background text-muted-foreground/70 ms-1 -me-1 inline-flex h-5 max-h-full items-center rounded border px-1 font-[inherit] text-[0.625rem] font-medium">
+        <kbd className="md:inline-flex bg-background text-muted-foreground/70 ms-1 -me-1 hidden h-5 max-h-full items-center rounded border px-1 font-[inherit] text-[0.625rem] font-medium">
           ⌘ K
         </kbd>
       </Button>
