@@ -1,4 +1,4 @@
-import { Home, Settings, User } from "lucide-react";
+import { BadgeCheck, Bell, Home, LayoutDashboard, Plus, User } from "lucide-react";
 
 import { generateKey } from "./strings";
 
@@ -36,8 +36,34 @@ export interface SidebarSubmenuItem {
 
 export const sidebarMenu: SidebarMenuGroup[] = [
   {
-    label: "Main",
-    key: generateKey("main"),
+    label: "My boards",
+    key: generateKey("my-boards"),
+    menus: [
+      {
+        type: "link",
+        title: "Create new board",
+        path: "/new-board",
+        icon: Plus,
+        key: generateKey("my-board-new-board"),
+      },
+    ],
+  },
+  {
+    label: "General",
+    key: generateKey("general"),
+    menus: [
+      {
+        type: "link",
+        title: "Overview",
+        path: "/dashboard",
+        icon: LayoutDashboard,
+        key: generateKey("general-overview"),
+      },
+    ],
+  },
+  {
+    label: "Board",
+    key: generateKey("board"),
     menus: [
       {
         type: "link",
@@ -72,10 +98,17 @@ export const sidebarMenu: SidebarMenuGroup[] = [
     menus: [
       {
         type: "link",
-        title: "Preferences",
-        path: "/settings",
-        icon: Settings,
-        key: generateKey("settings-preferences"),
+        title: "Account",
+        path: "/account",
+        icon: BadgeCheck,
+        key: generateKey("settings-account"),
+      },
+      {
+        type: "link",
+        title: "Notifications",
+        path: "/notifications",
+        icon: Bell,
+        key: generateKey("settings-settings"),
       },
     ],
   },
