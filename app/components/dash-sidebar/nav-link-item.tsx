@@ -12,7 +12,6 @@ interface SidebarLinkItemProps {
 }
 
 export function NavLinkItem({ menu }: SidebarLinkItemProps) {
-  console.log(menu);
   return (
     <SidebarMenuButton asChild tooltip={menu.title}>
       <NavLink to={menu.path}>
