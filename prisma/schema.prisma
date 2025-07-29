@@ -51,6 +51,7 @@ model Role {
   id          String  @id @default(uuid())
   name        String
   description String?
+  isOwner     Boolean @default(false) @map("is_owner")
   boardId     String  @map("role_id")
 
   board       Board            @relation(fields: [boardId], references: [id])
