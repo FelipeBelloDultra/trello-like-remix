@@ -1,4 +1,4 @@
-import { AudioWaveform, Command, GalleryVerticalEnd } from "lucide-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { useShallow } from "zustand/react/shallow";
 
@@ -8,29 +8,12 @@ import { NavUser } from "./nav-user";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "../ui/sidebar";
 
 import { useStore } from "~/lib/store";
+import { useTRPC } from "~/lib/trpc/react";
 import { sidebarMenu } from "~/utils/menus";
 
-const data = {
-  teams: [
-    {
-      name: "Acme Inc",
-      logo: GalleryVerticalEnd,
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: AudioWaveform,
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: Command,
-      plan: "Free",
-    },
-  ],
-};
-
 export function DashSidebarRoot({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const trpc = useTRPC();
+  const { data } = useSuspenseQuery(trpc.boards.listAllByUserId.queryOptions());
   const { user } = useStore(
     useShallow((state) => ({
       user: state.authentication.authenticatedUser,
@@ -40,7 +23,7 @@ export function DashSidebarRoot({ ...props }: React.ComponentProps<typeof Sideba
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <BoardSwitcher teams={data.teams} />
+        <BoardSwitcher boards={data} />
       </SidebarHeader>
 
       <SidebarContent>
