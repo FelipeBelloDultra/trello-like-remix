@@ -1,9 +1,9 @@
 import { createTRPCRouter } from "./trpc.server";
 
-import { greetingRouter } from "~/services/greeting.server";
+import { boardsRouter } from "~/services/boards.server";
 
 export const appRouter = createTRPCRouter({
-  greeting: greetingRouter,
+  boards: boardsRouter,
 });
 
 export type AppRouter = typeof appRouter;
