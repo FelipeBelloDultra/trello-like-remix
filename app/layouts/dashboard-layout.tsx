@@ -1,47 +1,35 @@
-import { useEffect } from "react";
-import { Outlet, redirect } from "react-router";
-import { useShallow } from "zustand/react/shallow";
+import { Suspense } from "react";
+import { Outlet } from "react-router";
 
-import { auth } from "~/lib/auth.server";
-import { useStore } from "~/lib/store";
+import { DashSidebarRoot } from "~/components/dash-sidebar/dash-sidebar-root";
+import { HeaderSearchButton } from "~/components/header-search-button";
+import { Separator } from "~/components/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "~/components/ui/sidebar";
 
-import type { Route } from "./+types/dashboard-layout";
+export default function DashboardLayout() {
+  return (
+    <SidebarProvider>
+      <Suspense fallback={<div>loading...</div>}>
+        <DashSidebarRoot />
+      </Suspense>
 
-export const shouldRevalidate = () => false;
+      <SidebarInset>
+        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+          <div className="flex items-center gap-2 px-4">
+            <SidebarTrigger className="-ml-1" />
 
-export async function loader({ request }: Route.LoaderArgs) {
-  const userSession = await auth.api.getSession({
-    headers: request.headers,
-  });
+            <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
 
-  if (!userSession || !userSession.user || !userSession.session) {
-    return redirect("/");
-  }
+            <HeaderSearchButton />
+          </div>
+        </header>
 
-  return {
-    user: userSession.user,
-  };
-}
-
-export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
-  const { setIsAuthenticated, setAuthenticatedUser } = useStore(
-    useShallow((state) => ({
-      setIsAuthenticated: state.authentication.setIsAuthenticated,
-      setAuthenticatedUser: state.authentication.setAuthenticatedUser,
-    })),
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <div className="min-h-[100vh] flex-1 rounded-xl md:min-h-min">
+            <Outlet />
+          </div>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
-
-  useEffect(() => {
-    setIsAuthenticated(true);
-    setAuthenticatedUser({
-      id: loaderData.user.id,
-      name: loaderData.user.name,
-      email: loaderData.user.email,
-      image: loaderData.user.image || undefined,
-      createdAt: loaderData.user.createdAt,
-      updatedAt: loaderData.user.updatedAt,
-    });
-  }, []);
-
-  return <Outlet />;
 }

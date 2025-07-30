@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { protectedProcedure } from "~/lib/trpc/trpc.server";
+import { Slug } from "~/utils/slug";
 
 import type { TRPCRouterRecord } from "@trpc/server";
 
@@ -26,17 +27,34 @@ export const boardsRouter = {
   createBoard: protectedProcedure
     .input(
       z.object({
-        title: z.string(),
+        name: z.string().min(5).max(255),
+        description: z.string().max(255).min(10).nullable(),
+        imageUrl: z.string().nullable(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.user.id;
 
       return await ctx.db.$transaction(async (tx) => {
-        const { title } = input;
+        const { description, imageUrl, name } = input;
+
+        const slug = Slug.create(name);
+        const existBySlug = await tx.board.findUnique({
+          where: {
+            slug: slug.value,
+          },
+        });
+
+        if (existBySlug) {
+          slug.addSuffix();
+        }
+
         const board = await tx.board.create({
           data: {
-            title,
+            name,
+            description,
+            imageUrl,
+            slug: slug.value,
           },
         });
 

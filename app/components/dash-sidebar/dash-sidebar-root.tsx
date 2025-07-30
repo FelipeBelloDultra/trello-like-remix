@@ -1,5 +1,4 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import * as React from "react";
 import { useShallow } from "zustand/react/shallow";
 
 import { BoardSwitcher } from "./board-switcher";
@@ -11,7 +10,9 @@ import { useStore } from "~/lib/store";
 import { useTRPC } from "~/lib/trpc/react";
 import { sidebarMenu } from "~/utils/menus";
 
-export function DashSidebarRoot({ ...props }: React.ComponentProps<typeof Sidebar>) {
+import type { ComponentProps } from "react";
+
+export function DashSidebarRoot({ ...props }: ComponentProps<typeof Sidebar>) {
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.boards.listAllByUserId.queryOptions());
   const { user } = useStore(
