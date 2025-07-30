@@ -33,8 +33,11 @@ model User {
 }
 
 model Board {
-  id    String @id @default(uuid())
-  title String
+  id          String  @id @default(uuid())
+  slug        String  @unique
+  name        String
+  description String?
+  imageUrl    String? @map("image_url")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
