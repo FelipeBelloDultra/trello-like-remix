@@ -1,4 +1,4 @@
-import { index, layout, prefix, route } from "@react-router/dev/routes";
+import { index, layout, route } from "@react-router/dev/routes";
 
 import type { RouteConfig } from "@react-router/dev/routes";
 
@@ -10,8 +10,8 @@ export default [
 
   layout("layouts/protected-layout.tsx", [
     layout("layouts/dashboard-layout.tsx", [
-      ...prefix("dash", [index("routes/example.tsx"), route("/example-2", "routes/example-2.tsx")]),
       route("/notifications", "routes/notifications.tsx"),
+      route("/dash", "routes/home.tsx"),
     ]),
   ]),
 
