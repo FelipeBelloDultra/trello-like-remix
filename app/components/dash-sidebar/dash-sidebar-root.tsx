@@ -1,9 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useShallow } from "zustand/react/shallow";
 
-import { BoardSwitcher } from "./board-switcher";
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
+import { BoardSelector } from "../../feature/boards/components/board-selector";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "../ui/sidebar";
 
 import { useStore } from "~/lib/store";
@@ -24,7 +24,7 @@ export function DashSidebarRoot({ ...props }: ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader className="p-0">
-        <BoardSwitcher boards={data} />
+        <BoardSelector boardData={data} />
       </SidebarHeader>
 
       <SidebarContent>

@@ -12,8 +12,6 @@ import {
 } from "../ui/dropdown-menu";
 import { SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, useSidebar } from "../ui/sidebar";
 
-import { useIsMobile } from "~/hooks/use-mobile";
-
 import type { SidebarMenuParentItem } from "~/utils/menus";
 
 interface SidebarParentItemProps {
@@ -21,8 +19,7 @@ interface SidebarParentItemProps {
 }
 
 export function NavParentItem({ menu }: SidebarParentItemProps) {
-  const { open } = useSidebar();
-  const isMobile = useIsMobile();
+  const { open, isMobile } = useSidebar();
 
   const shouldNotShowDropdownMenu = open || isMobile;
 
