@@ -5,6 +5,13 @@ import { Slug } from "~/utils/slug";
 
 import type { TRPCRouterRecord } from "@trpc/server";
 
+interface BoardSummary {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+}
+
 export const boardsRouter = {
   listAllByUserId: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.user.id;
@@ -14,15 +21,47 @@ export const boardsRouter = {
         userId,
       },
       include: {
-        role: true,
-        board: true,
+        role: {
+          select: {
+            isOwner: true,
+          },
+        },
+        board: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            imageUrl: true,
+          },
+        },
       },
     });
 
-    return boardMembers.map(({ board, role }) => ({
-      ...board,
-      isOwner: role.isOwner,
-    }));
+    const grouped = boardMembers.reduce(
+      (acc, { role, board }) => {
+        const target = role.isOwner ? acc.owner : acc.member;
+        target.push({
+          id: board.id,
+          name: board.name,
+          imageUrl: board.imageUrl,
+          slug: board.slug,
+        });
+
+        return acc;
+      },
+      {
+        owner: [] as Array<BoardSummary>,
+        member: [] as Array<BoardSummary>,
+      },
+    );
+
+    grouped.owner.sort((a, b) => a.name.localeCompare(b.name));
+    grouped.member.sort((a, b) => a.name.localeCompare(b.name));
+
+    return [
+      ...(grouped.owner.length > 0 ? [{ isOwner: true, boards: grouped.owner }] : []),
+      ...(grouped.member.length > 0 ? [{ isOwner: false, boards: grouped.member }] : []),
+    ];
   }),
   createBoard: protectedProcedure
     .input(
@@ -38,7 +77,7 @@ export const boardsRouter = {
       return await ctx.db.$transaction(async (tx) => {
         const { description, imageUrl, name } = input;
 
-        const slug = Slug.create(name);
+        const slug = Slug.createFromText(name);
         const existBySlug = await tx.board.findUnique({
           where: {
             slug: slug.value,
