@@ -11,6 +11,7 @@ export default [
   layout("layouts/protected-layout.tsx", [
     layout("layouts/dashboard-layout.tsx", [
       route("/notifications", "routes/notifications.tsx"),
+      route("/account", "routes/account.tsx"),
       route("/dash", "routes/home.tsx"),
     ]),
   ]),
