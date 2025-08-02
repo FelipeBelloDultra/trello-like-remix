@@ -22,7 +22,7 @@ export function HeaderSearchButton() {
     <>
       <Button
         variant="ghost"
-        className="max-w-3xs w-full justify-between border"
+        className="max-w-32 md:max-w-2xs w-full justify-between border"
         onClick={() => setOpen((prevState) => !prevState)}
       >
         Search
