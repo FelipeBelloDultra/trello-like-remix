@@ -1,15 +1,8 @@
 import { ChevronRight } from "lucide-react";
-import { NavLink } from "react-router";
 
 import { NavLinkItem } from "./nav-link-item";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, useSidebar } from "../ui/sidebar";
 
 import type { SidebarMenuParentItem } from "~/utils/menus";
@@ -56,11 +49,7 @@ export function NavParentItem({ menu }: SidebarParentItemProps) {
             >
               <DropdownMenuGroup>
                 {menu.submenus.map((subItem) => (
-                  <DropdownMenuItem key={subItem.key} asChild>
-                    <NavLink to={subItem.path}>
-                      <span>{subItem.title}</span>
-                    </NavLink>
-                  </DropdownMenuItem>
+                  <NavLinkItem menu={subItem} key={subItem.key} isDropdown />
                 ))}
               </DropdownMenuGroup>
             </DropdownMenuContent>
