@@ -28,8 +28,6 @@ export function DashSidebarRoot({ ...props }: ComponentProps<typeof Sidebar>) {
         <BoardSelector boardData={data} />
       </SidebarHeader>
 
-      <Separator className="mt-4 mb-2" />
-
       <SidebarContent>
         <NavMain items={sidebarMenu} />
       </SidebarContent>

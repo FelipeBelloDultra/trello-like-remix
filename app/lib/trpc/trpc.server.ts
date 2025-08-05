@@ -11,12 +11,16 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
     headers: opts.headers,
   });
 
+  if (!authSession) {
+    throw new TRPCError({ code: "UNAUTHORIZED" });
+  }
+
   const source = opts.headers.get("x-trpc-source") ?? "unknown";
-  console.log(">>> tRPC Request from", source, "by", authSession?.user.email);
+  console.log(">>> tRPC Request from", source, "by", authSession.user.email);
 
   return {
     db: prisma,
-    user: authSession?.user,
+    user: authSession.user,
   };
 };
 type Context = Awaited<ReturnType<typeof createTRPCContext>>;

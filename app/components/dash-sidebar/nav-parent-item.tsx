@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { useMemo } from "react";
 
 import { NavLinkItem } from "./nav-link-item";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
@@ -9,15 +10,29 @@ import type { SidebarMenuParentItem } from "~/utils/menus";
 
 interface SidebarParentItemProps {
   menu: SidebarMenuParentItem;
+  pathname: string;
+  openedKey?: string | null;
+  onChangeOpenedKey: (key: string | null) => void;
 }
 
-export function NavParentItem({ menu }: SidebarParentItemProps) {
+export function NavParentItem({ menu, pathname, onChangeOpenedKey, openedKey }: SidebarParentItemProps) {
   const { open, isMobile } = useSidebar();
 
+  const isAnySubmenuActive = useMemo(() => {
+    return menu.submenus.some((sub) => pathname === sub.path);
+  }, [menu, pathname]);
+
+  const isOpen = isAnySubmenuActive || openedKey === menu.key;
   const shouldNotShowDropdownMenu = open || isMobile;
 
+  function handleOpenChanged(nextState: boolean) {
+    if (isAnySubmenuActive) return;
+
+    onChangeOpenedKey(nextState ? menu.key : null);
+  }
+
   return (
-    <Collapsible asChild className="group/collapsible">
+    <Collapsible asChild className="group/collapsible" open={isOpen} onOpenChange={handleOpenChanged}>
       <SidebarMenuItem>
         {shouldNotShowDropdownMenu ? (
           <CollapsibleTrigger asChild>

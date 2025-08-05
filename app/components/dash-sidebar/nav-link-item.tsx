@@ -3,6 +3,8 @@ import { NavLink } from "react-router";
 import { DropdownMenuItem } from "../ui/dropdown-menu";
 import { SidebarMenuButton } from "../ui/sidebar";
 
+import { cn } from "~/utils/tailwind";
+
 import type { LucideIcon } from "lucide-react";
 import type { SidebarMenuLinkItem } from "~/utils/menus";
 
@@ -24,9 +26,13 @@ export function NavLinkItem({ menu, isDropdown = false }: SidebarLinkItemProps) 
   return (
     <Element asChild {...elementAttrs}>
       <NavLink to={menu.path}>
-        {menu.icon && <menu.icon />}
+        {({ isActive }) => (
+          <>
+            {menu.icon && <menu.icon />}
 
-        <span>{menu.title}</span>
+            <span className={cn(isActive && "underline text-sidebar-accent-foreground/75")}>{menu.title}</span>
+          </>
+        )}
       </NavLink>
     </Element>
   );
