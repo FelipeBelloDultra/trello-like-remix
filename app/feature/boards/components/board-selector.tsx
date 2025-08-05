@@ -1,5 +1,6 @@
 import { CirclePlus } from "lucide-react";
 import { useCallback, useId, useMemo, useState } from "react";
+import { Link } from "react-router";
 
 import { BoardListGroup } from "./board-list-group";
 import { BoardSelectorTrigger } from "./board-selector-trigger";
@@ -63,8 +64,10 @@ export function BoardSelector({ boardData }: BoardSelectorProps) {
         <SidebarGroupLabel className="flex justify-between items-center pr-1" asChild>
           <Label htmlFor={id}>
             Boards
-            <Button size="icon" variant="ghost" className="size-6 cursor-pointer">
-              <CirclePlus />
+            <Button size="icon" variant="ghost" className="size-6 cursor-pointer" asChild>
+              <Link to="/create-board">
+                <CirclePlus />
+              </Link>
             </Button>
           </Label>
         </SidebarGroupLabel>

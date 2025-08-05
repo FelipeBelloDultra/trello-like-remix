@@ -47,7 +47,7 @@ export default function DashboardLayout() {
           />
         )}
 
-        <header className="px-4 flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+        <header className="border-b px-4 py-1 flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex items-center gap-2 px-4">
             <SidebarTrigger className="-ml-1" />
 
@@ -58,21 +58,19 @@ export default function DashboardLayout() {
         </header>
 
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <div className="min-h-[100vh] flex-1 rounded-xl md:min-h-min relative">
-            <AnimatePresence mode="wait">
-              {!isAnimating && (
-                <motion.div
-                  key={location.pathname}
-                  initial={{ opacity: 0, x: 5, y: 5 }}
-                  animate={{ opacity: 1, x: 0, y: 0 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="h-full w-full"
-                >
-                  <Outlet />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <AnimatePresence mode="wait">
+            {!isAnimating && (
+              <motion.div
+                key={location.pathname}
+                initial={{ opacity: 0, x: 5, y: 5 }}
+                animate={{ opacity: 1, x: 0, y: 0 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className="min-h-[100vh] flex-1 rounded-xl md:min-h-min relative"
+              >
+                <Outlet />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </SidebarInset>
     </SidebarProvider>

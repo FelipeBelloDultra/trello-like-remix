@@ -42,7 +42,7 @@ export const sidebarMenu: SidebarMenuGroup[] = [
       {
         type: "link",
         title: "Create new board",
-        path: "/new-board",
+        path: "/create-board",
         icon: Plus,
         key: generateKey("my-board-new-board"),
       },
