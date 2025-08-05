@@ -13,6 +13,7 @@ export default [
       route("/notifications", "routes/notifications.tsx"),
       route("/account", "routes/account.tsx"),
       route("/dash", "routes/home.tsx"),
+      route("/create-board", "routes/create-board.tsx"),
     ]),
   ]),
 
