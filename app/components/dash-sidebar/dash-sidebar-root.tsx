@@ -4,6 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
 import { BoardSelector } from "../../feature/boards/components/board-selector";
+import { Separator } from "../ui/separator";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "../ui/sidebar";
 
 import { useStore } from "~/lib/store";
@@ -27,9 +28,13 @@ export function DashSidebarRoot({ ...props }: ComponentProps<typeof Sidebar>) {
         <BoardSelector boardData={data} />
       </SidebarHeader>
 
+      <Separator className="mt-4 mb-2" />
+
       <SidebarContent>
         <NavMain items={sidebarMenu} />
       </SidebarContent>
+
+      <Separator />
 
       <SidebarFooter>
         <NavUser
