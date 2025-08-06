@@ -23,7 +23,7 @@ export function DashSidebarRoot({ ...props }: ComponentProps<typeof Sidebar>) {
   );
 
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar collapsible="icon" className="top-(--header-height) h-[calc(100svh-var(--header-height))]!" {...props}>
       <SidebarHeader className="p-0">
         <BoardSelector boardData={data} />
       </SidebarHeader>
