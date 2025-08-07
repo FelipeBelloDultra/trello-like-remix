@@ -1,14 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { Command, Slash } from "lucide-react";
+import { memo } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 import { Skeleton } from "./ui/skeleton";
 
 import { BoardSwitcherRoot } from "~/feature/boards/components/board-switcher/board-switcher-root";
+import { useStore } from "~/lib/store";
 import { useTRPC } from "~/lib/trpc/react";
 
-export function LayoutHeader() {
+export const LayoutHeader = memo(function LayoutHeader() {
   const trpc = useTRPC();
   const { data, isPending, error } = useQuery(trpc.boards.listAllByUserId.queryOptions());
+  const { currentSlug } = useStore(
+    useShallow((state) => ({
+      currentSlug: state.board.currentSlug,
+    })),
+  );
 
   const shouldShowLoadingState = isPending || error;
 
@@ -21,8 +29,12 @@ export function LayoutHeader() {
 
         <Slash className="size-3 -rotate-[24deg]  text-muted-foreground hidden md:block" />
 
-        {shouldShowLoadingState ? <Skeleton className="w-[115px] h-7" /> : <BoardSwitcherRoot boardData={data} />}
+        {shouldShowLoadingState ? (
+          <Skeleton className="w-[115px] h-7" />
+        ) : (
+          <BoardSwitcherRoot currentSlug={currentSlug} boardData={data} />
+        )}
       </div>
     </header>
   );
-}
+});

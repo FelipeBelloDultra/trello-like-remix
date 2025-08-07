@@ -28,6 +28,7 @@ type BoardSelectorData = {
 
 interface BoardSelectorProps {
   boardData: BoardSelectorData;
+  currentSlug: string | null;
 }
 
 function generateBoardMap(boardData: BoardSelectorData) {
@@ -41,9 +42,10 @@ function generateBoardMap(boardData: BoardSelectorData) {
   return map;
 }
 
-export function BoardSwitcherRoot({ boardData }: BoardSelectorProps) {
+export function BoardSwitcherRoot({ boardData, currentSlug }: BoardSelectorProps) {
   const boardMap = useMemo(() => generateBoardMap(boardData), [boardData]);
-  const slug = "example";
+
+  const slug = currentSlug ?? "";
   const selectedBoard = boardMap.get(slug) ?? null;
 
   return (

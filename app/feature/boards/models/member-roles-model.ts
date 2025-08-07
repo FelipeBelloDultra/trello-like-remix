@@ -2,6 +2,6 @@ export interface MemberRolesModel {
   id: string;
   name: string;
   isOwner: boolean;
-  description: string;
+  description: string | null;
   permissions: Array<string>;
 }

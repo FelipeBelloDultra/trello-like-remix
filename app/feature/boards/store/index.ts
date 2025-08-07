@@ -12,9 +12,17 @@ const DEFAULT_ROLES = {
 export const createBoardSlice: StoreSlice<BoardSlice> = (set) => ({
   memberRoles: DEFAULT_ROLES,
 
+  currentSlug: null,
+
   setMemberRoles(memberRoles) {
     set((prevState) => {
       prevState.board.memberRoles = memberRoles;
+    });
+  },
+
+  setCurrentSlug(slug) {
+    set((prevState) => {
+      prevState.board.currentSlug = slug;
     });
   },
 });

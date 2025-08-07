@@ -1,17 +1,76 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { Outlet, useLocation, useNavigation } from "react-router";
+import { data, Outlet, useLoaderData, useLocation, useNavigation } from "react-router";
+import { useShallow } from "zustand/react/shallow";
 
 import { DashSidebarRoot } from "~/components/dash-sidebar/dash-sidebar-root";
 import { LayoutHeader } from "~/components/layout-header";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "~/components/ui/sidebar";
+import { boardSlugCookie } from "~/lib/cookies.server";
+import { useStore } from "~/lib/store";
+import { caller } from "~/lib/trpc/server";
+
+import type { Route } from "./+types/dashboard-layout";
+
+export async function loader(args: Route.LoaderArgs) {
+  const cookie = args.request.headers.get("cookie");
+  const boardSlug = await boardSlugCookie.parse(cookie);
+
+  if (!boardSlug || typeof boardSlug !== "string") {
+    return data({ role: null, slug: null });
+  }
+
+  try {
+    const api = await caller(args);
+    const { role } = await api.boardMember.loadRoleByBoard();
+
+    return data({
+      role,
+      slug: boardSlug,
+    });
+  } catch (_) {
+    return data(
+      {
+        role: null,
+        slug: null,
+      },
+      {
+        headers: {
+          "Set-Cookie": await boardSlugCookie.serialize("", {
+            maxAge: 0,
+          }),
+        },
+      },
+    );
+  }
+}
 
 export default function DashboardLayout() {
   const [isAnimating, setIsAnimating] = useState(false);
   const navigation = useNavigation();
   const location = useLocation();
+  const { role, slug } = useLoaderData<typeof loader>();
+  const { setMembeRoles, memberRoles, setCurrentSlug } = useStore(
+    useShallow((state) => ({
+      setMembeRoles: state.board.setMemberRoles,
+      setCurrentSlug: state.board.setCurrentSlug,
+      memberRoles: state.board.memberRoles,
+    })),
+  );
 
   const isNavigating = navigation.state !== "idle";
+
+  useEffect(() => {
+    if (slug) {
+      setCurrentSlug(slug);
+    }
+  }, [slug, setCurrentSlug]);
+
+  useEffect(() => {
+    if (role && role.id !== memberRoles.id) {
+      setMembeRoles(role);
+    }
+  }, [role, setMembeRoles, memberRoles]);
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
