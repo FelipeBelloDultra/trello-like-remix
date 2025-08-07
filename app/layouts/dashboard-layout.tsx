@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigation } from "react-router";
 
 import { DashSidebarRoot } from "~/components/dash-sidebar/dash-sidebar-root";
-import { Separator } from "~/components/ui/separator";
+import { LayoutHeader } from "~/components/layout-header";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "~/components/ui/sidebar";
 
 export default function DashboardLayout() {
@@ -26,22 +26,14 @@ export default function DashboardLayout() {
   }, [isNavigating]);
 
   return (
-    <div className="[--header-height:calc(--spacing(14))]">
+    <div>
       <SidebarProvider className="flex flex-col">
-        <header className="bg-background sticky top-0 z-50 flex w-full items-center border-b">
-          <div className="flex h-(--header-height) w-full items-center gap-2 px-4">
-            <SidebarTrigger className="h-8 w-8 -ml-2" />
-
-            <Separator orientation="vertical" className="mr-2 h-4" />
-          </div>
-        </header>
-
         <div className="flex flex-1">
-          <Suspense fallback={<div>loading...</div>}>
-            <DashSidebarRoot />
-          </Suspense>
+          <DashSidebarRoot />
 
           <SidebarInset>
+            <LayoutHeader />
+
             {isAnimating && (
               <motion.div
                 key="page-loading-bar"
@@ -56,7 +48,9 @@ export default function DashboardLayout() {
               />
             )}
 
-            <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+            <div className="flex flex-1 flex-col gap-4 p-4 pt-0 relative">
+              <SidebarTrigger className="h-8 w-8 top-2 absolute z-10" />
+
               <AnimatePresence mode="wait">
                 {!isAnimating && (
                   <motion.div
@@ -66,7 +60,9 @@ export default function DashboardLayout() {
                     transition={{ duration: 0.2, ease: "easeOut" }}
                     className="min-h-[100vh] flex-1 rounded-xl md:min-h-min relative"
                   >
-                    <Outlet />
+                    <div className="mt-10 md:px-2 md:mt-12">
+                      <Outlet />
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>

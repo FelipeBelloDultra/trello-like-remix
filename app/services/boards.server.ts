@@ -1,9 +1,8 @@
+import { type TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
 
 import { protectedProcedure } from "~/lib/trpc/trpc.server";
 import { Slug } from "~/utils/slug";
-
-import type { TRPCRouterRecord } from "@trpc/server";
 
 interface BoardSummary {
   id: string;
@@ -14,6 +13,7 @@ interface BoardSummary {
 
 export const boardsRouter = {
   listAllByUserId: protectedProcedure.query(async ({ ctx }) => {
+    // throw new TRPCError({ code: "NOT_IMPLEMENTED" });
     const userId = ctx.user.id;
 
     const boardMembers = await ctx.db.boardMember.findMany({
