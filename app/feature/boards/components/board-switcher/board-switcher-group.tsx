@@ -24,7 +24,7 @@ export function BoardSwitcherGroup({ boards, isOwner, selectedId }: BoardListGro
 
       {boards.map((item) => (
         <DropdownMenuItem key={item.id} asChild disabled={selectedId === item.id}>
-          <Link to={`/test/${item.slug}`}>
+          <Link to={`/select-board/${item.slug}`}>
             <CurrentBoard board={item} isSelected={selectedId === item.id} />
           </Link>
         </DropdownMenuItem>

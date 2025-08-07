@@ -1,4 +1,4 @@
-import { type TRPCRouterRecord } from "@trpc/server";
+import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
 
 import { protectedProcedure } from "~/lib/trpc/trpc.server";
@@ -12,6 +12,32 @@ interface BoardSummary {
 }
 
 export const boardsRouter = {
+  findOnyBySlugAndMemberId: protectedProcedure
+    .input(
+      z.object({
+        boardSlug: z.string(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const { boardSlug } = input;
+      const board = await ctx.db.board.findUnique({
+        where: {
+          slug: boardSlug,
+          members: {
+            some: {
+              userId: ctx.user.id,
+            },
+          },
+        },
+      });
+
+      if (!board) {
+        throw new TRPCError({ code: "NOT_FOUND" });
+      }
+
+      return board;
+    }),
+
   listAllByUserId: protectedProcedure.query(async ({ ctx }) => {
     // throw new TRPCError({ code: "NOT_IMPLEMENTED" });
     const userId = ctx.user.id;
@@ -104,6 +130,14 @@ export const boardsRouter = {
             boardId: board.id,
             isOwner: true,
           },
+        });
+
+        const permissions = await tx.permission.findMany();
+        await tx.rolePermission.createMany({
+          data: permissions.map((p) => ({
+            roleId: ownerRole.id,
+            permissionId: p.id,
+          })),
         });
 
         await tx.boardMember.create({

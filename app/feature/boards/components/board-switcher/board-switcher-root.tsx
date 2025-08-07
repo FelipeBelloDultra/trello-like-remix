@@ -55,11 +55,15 @@ export function BoardSwitcherRoot({ boardData }: BoardSelectorProps) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" alignOffset={-16} sideOffset={12} className="w-[200px]">
-        {boardData.map(({ boards, isOwner }) => (
-          <BoardSwitcherGroup key={generateKey()} boards={boards} isOwner={isOwner} selectedId={id} />
-        ))}
+        {!!boardData.length && (
+          <>
+            {boardData.map(({ boards, isOwner }) => (
+              <BoardSwitcherGroup key={generateKey()} boards={boards} isOwner={isOwner} selectedId={id} />
+            ))}
 
-        <DropdownMenuSeparator />
+            <DropdownMenuSeparator />
+          </>
+        )}
 
         <DropdownMenuItem asChild>
           <Link to="/create-board">

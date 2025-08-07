@@ -15,6 +15,8 @@ export default [
       route("/dash", "routes/home.tsx"),
       route("/create-board", "routes/create-board.tsx"),
     ]),
+
+    route("/select-board/:boardSlug", "routes/select-board.tsx"),
   ]),
 
   route("*", "routes/catchall.tsx"),
