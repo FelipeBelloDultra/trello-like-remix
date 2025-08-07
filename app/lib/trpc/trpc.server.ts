@@ -22,7 +22,6 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
   }
 
   const headerCookies = headers.get("cookie");
-  console.log(boardSlugCookie.name);
   const boardSlug = await boardSlugCookie.parse(headerCookies);
   const parsedBoardSlug = boardSlugSchema.safeParse(boardSlug);
   const finalBoardSlug = parsedBoardSlug.success ? parsedBoardSlug.data : null;

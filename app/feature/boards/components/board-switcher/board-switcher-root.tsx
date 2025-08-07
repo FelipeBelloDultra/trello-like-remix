@@ -35,7 +35,7 @@ function generateBoardMap(boardData: BoardSelectorData) {
 
   for (const group of boardData) {
     for (const board of group.boards) {
-      map.set(board.id, { ...board, isOwner: group.isOwner });
+      map.set(board.slug, { ...board, isOwner: group.isOwner });
     }
   }
   return map;
@@ -43,8 +43,8 @@ function generateBoardMap(boardData: BoardSelectorData) {
 
 export function BoardSwitcherRoot({ boardData }: BoardSelectorProps) {
   const boardMap = useMemo(() => generateBoardMap(boardData), [boardData]);
-  const id = "7574f50f-7f79-45c4-9fe0-dbe967633f6d";
-  const selectedBoard = boardMap.get(id) ?? null;
+  const slug = "example";
+  const selectedBoard = boardMap.get(slug) ?? null;
 
   return (
     <DropdownMenu>
@@ -58,7 +58,12 @@ export function BoardSwitcherRoot({ boardData }: BoardSelectorProps) {
         {!!boardData.length && (
           <>
             {boardData.map(({ boards, isOwner }) => (
-              <BoardSwitcherGroup key={generateKey()} boards={boards} isOwner={isOwner} selectedId={id} />
+              <BoardSwitcherGroup
+                key={generateKey()}
+                boards={boards}
+                isOwner={isOwner}
+                selectedId={selectedBoard?.id || null}
+              />
             ))}
 
             <DropdownMenuSeparator />

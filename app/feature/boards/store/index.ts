@@ -1,25 +1,20 @@
 import type { BoardSlice } from "./types";
-import type { SelectedBoadModel } from "../models/selected-board-model";
 import type { StoreSlice } from "~/lib/store/types";
 
-function loadSelectedBoard(): SelectedBoadModel | undefined {
-  return undefined;
-}
+const DEFAULT_ROLES = {
+  id: "",
+  isOwner: false,
+  description: "",
+  name: "",
+  permissions: [],
+};
 
-export const createAuthenticationSlice: StoreSlice<BoardSlice> = (set) => ({
-  selectedBoard: undefined,
+export const createBoardSlice: StoreSlice<BoardSlice> = (set) => ({
+  memberRoles: DEFAULT_ROLES,
 
-  setSelectedBoard(board) {
+  setMemberRoles(memberRoles) {
     set((prevState) => {
-      localStorage.setItem("selectedBoardId", board.id);
-      prevState.board.selectedBoard = board;
-    });
-  },
-
-  clearSelectedBoard() {
-    set((prevState) => {
-      localStorage.removeItem("selectedBoardId");
-      prevState.board.selectedBoard = undefined;
+      prevState.board.memberRoles = memberRoles;
     });
   },
 });

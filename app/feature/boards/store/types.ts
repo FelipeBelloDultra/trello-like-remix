@@ -1,12 +1,11 @@
-import type { SelectedBoadModel } from "../models/selected-board-model";
+import type { MemberRolesModel } from "../models/member-roles-model";
 
 export type BoardStore = {
-  selectedBoard?: SelectedBoadModel;
+  memberRoles: MemberRolesModel;
 };
 
 export type BoardActions = {
-  setSelectedBoard(board: SelectedBoadModel): void;
-  clearSelectedBoard(): void;
+  setMemberRoles(memberRoles: MemberRolesModel): void;
 };
 
 export type BoardSlice = BoardActions & BoardStore;
