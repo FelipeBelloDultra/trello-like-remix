@@ -1,1 +1,1 @@
-export type Subjects = "Board" | "Column" | "Task" | "Comment" | "User";
+export type Subjects = "Board" | "Column" | "Task" | "Comment" | "User" | "Project";

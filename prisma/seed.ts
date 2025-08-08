@@ -3,6 +3,32 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 const permissionsSeed = [
+  // Project permissions
+  {
+    subject: "project",
+    action: "view",
+    name: "View Project",
+    description: "Allows viewing project details and its content.",
+  },
+  {
+    subject: "project",
+    action: "create",
+    name: "Create Project",
+    description: "Allows creating new projects within an organization.",
+  },
+  {
+    subject: "project",
+    action: "edit",
+    name: "Edit Project",
+    description: "Allows editing project details like name and description.",
+  },
+  {
+    subject: "project",
+    action: "delete",
+    name: "Delete Project",
+    description: "Allows deleting a project permanently.",
+  },
+
   // Board permissions
   {
     subject: "board",

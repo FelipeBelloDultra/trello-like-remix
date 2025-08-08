@@ -23,11 +23,11 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  boardMembers  BoardMember[]
-  sessions      Session[]
-  accounts      Account[]
-  invites       Invite[]
-  notifications Notification[]
+  organizationMembers OrganizationMember[]
+  sessions            Session[]
+  accounts            Account[]
+  invites             Invite[]
+  notifications       Notification[]
 
   @@map("users")
 }
@@ -42,12 +42,28 @@ model Organization {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  roles   Role[]
-  members BoardMember[]
-  columns Column[]
-  invites Invite[]
+  roles    Role[]
+  members  OrganizationMember[]
+  invites  Invite[]
+  projects Project[]
 
   @@map("organizations")
+}
+
+model Project {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  name           String
+  description    String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  tasks        Task[]
+  columns      Column[]
+
+  @@map("projects")
 }
 
 model Role {
@@ -57,9 +73,9 @@ model Role {
   isOwner        Boolean @default(false) @map("is_owner")
   organizationId String  @map("organization_id")
 
-  organization Organization     @relation(fields: [organizationId], references: [id])
+  organization Organization         @relation(fields: [organizationId], references: [id])
   permissions  RolePermission[]
-  members      BoardMember[]
+  members      OrganizationMember[]
   invites      Invite[]
 
   @@unique([organizationId, name])
@@ -89,7 +105,7 @@ model RolePermission {
   @@map("role_has_permission")
 }
 
-model BoardMember {
+model OrganizationMember {
   id             String       @id @default(uuid())
   user           User         @relation(fields: [userId], references: [id])
   organization   Organization @relation(fields: [organizationId], references: [id])
@@ -103,20 +119,20 @@ model BoardMember {
   comments Comment[]
 
   @@unique([userId, organizationId])
-  @@map("board_members")
+  @@map("organization_members")
 }
 
 model Column {
-  id             String @id @default(uuid())
-  title          String
-  order          Int
-  organizationId String @map("organization_id")
+  id        String @id @default(uuid())
+  title     String
+  order     Int
+  projectId String @map("project_id")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  organization Organization @relation(fields: [organizationId], references: [id])
-  tasks        Task[]
+  project Project @relation(fields: [projectId], references: [id])
+  tasks   Task[]
 
   @@map("columns")
 }
@@ -126,13 +142,15 @@ model Task {
   title       String
   description String?
   order       Int
-  columnId    String    @map("column_id")
+  columnId    String?   @map("column_id")
   assigneeId  String?   @map("assignee_id")
   dueDate     DateTime? @map("due_date")
   startDate   DateTime? @map("start_date")
+  projectId   String    @map("project_id")
 
-  column   Column       @relation(fields: [columnId], references: [id])
-  assignee BoardMember? @relation(fields: [assigneeId], references: [id])
+  project  Project             @relation(fields: [projectId], references: [id])
+  column   Column?             @relation(fields: [columnId], references: [id])
+  assignee OrganizationMember? @relation(fields: [assigneeId], references: [id])
 
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
@@ -150,8 +168,8 @@ model Comment {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  task   Task        @relation(fields: [taskId], references: [id])
-  author BoardMember @relation(fields: [authorId], references: [id])
+  task   Task               @relation(fields: [taskId], references: [id])
+  author OrganizationMember @relation(fields: [authorId], references: [id])
 
   @@map("comments")
 }

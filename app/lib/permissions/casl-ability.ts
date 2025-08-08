@@ -20,7 +20,7 @@ export function defineAbilitiesFor(permissions: string[]): AppAbility {
       ["view", "create", "edit", "delete", "manage_members", "assign", "move", "comment", "view_comments"].includes(
         action,
       ) &&
-      ["Board", "Column", "Task", "Comment", "User"].includes(subject)
+      ["Project", "Board", "Column", "Task", "Comment", "User"].includes(subject)
     ) {
       can(action, subject);
     }
