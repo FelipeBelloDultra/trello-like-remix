@@ -41,7 +41,7 @@ export default function DashboardLayout({ loaderData }: Route.ComponentProps) {
       createdAt: loaderData.user.createdAt,
       updatedAt: loaderData.user.updatedAt,
     });
-  }, []);
+  }, [setIsAuthenticated, setAuthenticatedUser, loaderData.user]);
 
   return <Outlet />;
 }

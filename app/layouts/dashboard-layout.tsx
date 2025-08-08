@@ -50,10 +50,11 @@ export default function DashboardLayout() {
   const navigation = useNavigation();
   const location = useLocation();
   const { role, slug } = useLoaderData<typeof loader>();
-  const { setMembeRoles, memberRoles, setCurrentSlug } = useStore(
+  const { setMembeRoles, memberRoles, setCurrentSlug, currentSlug } = useStore(
     useShallow((state) => ({
       setMembeRoles: state.board.setMemberRoles,
       setCurrentSlug: state.board.setCurrentSlug,
+      currentSlug: state.board.currentSlug,
       memberRoles: state.board.memberRoles,
     })),
   );
@@ -61,10 +62,10 @@ export default function DashboardLayout() {
   const isNavigating = navigation.state !== "idle";
 
   useEffect(() => {
-    if (slug) {
+    if (slug && slug !== currentSlug) {
       setCurrentSlug(slug);
     }
-  }, [slug, setCurrentSlug]);
+  }, [slug, setCurrentSlug, currentSlug]);
 
   useEffect(() => {
     if (role && role.id !== memberRoles.id) {

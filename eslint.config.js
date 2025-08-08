@@ -3,6 +3,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import eslintPluginImport from "eslint-plugin-import";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 import pluginReact from "eslint-plugin-react";
+import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -15,6 +16,7 @@ export default defineConfig([
   },
   tseslint.configs.recommended,
   pluginReact.configs.flat.recommended,
+  reactHooks.configs["recommended-latest"],
   eslintPluginPrettierRecommended,
   {
     plugins: {
