@@ -1,10 +1,10 @@
 import type { StateCreator } from "zustand";
 import type { AuthenticationSlice } from "~/feature/authentication/store/types";
-import type { BoardSlice } from "~/feature/boards/store/types";
+import type { OrganizationSlice } from "~/feature/organizations/store/types";
 
 export type Store = {
   authentication: AuthenticationSlice;
-  board: BoardSlice;
+  organization: OrganizationSlice;
 };
 
 export type StoreSlice<SliceType> = StateCreator<Store, [["zustand/immer", never]], [], SliceType>;

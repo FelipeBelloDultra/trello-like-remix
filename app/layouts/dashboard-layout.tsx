@@ -6,27 +6,33 @@ import { useShallow } from "zustand/react/shallow";
 import { DashSidebarRoot } from "~/components/dash-sidebar/dash-sidebar-root";
 import { LayoutHeader } from "~/components/layout-header";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "~/components/ui/sidebar";
-import { boardSlugCookie } from "~/lib/cookies.server";
+import { organizationSlugCookie } from "~/lib/cookies.server";
 import { useStore } from "~/lib/store";
 import { caller } from "~/lib/trpc/server";
 
 import type { Route } from "./+types/dashboard-layout";
 
+export const meta = () => [
+  {
+    title: "Trello Like",
+  },
+];
+
 export async function loader(args: Route.LoaderArgs) {
   const cookie = args.request.headers.get("cookie");
-  const boardSlug = await boardSlugCookie.parse(cookie);
+  const slug = await organizationSlugCookie.parse(cookie);
 
-  if (!boardSlug || typeof boardSlug !== "string") {
+  if (!slug || typeof slug !== "string") {
     return data({ role: null, slug: null });
   }
 
   try {
     const api = await caller(args);
-    const { role } = await api.boardMember.loadRoleByBoard();
+    const { role } = await api.organizationMember.loadRoleByOrganization();
 
     return data({
       role,
-      slug: boardSlug,
+      slug,
     });
   } catch (_) {
     return data(
@@ -36,7 +42,7 @@ export async function loader(args: Route.LoaderArgs) {
       },
       {
         headers: {
-          "Set-Cookie": await boardSlugCookie.serialize("", {
+          "Set-Cookie": await organizationSlugCookie.serialize("", {
             maxAge: 0,
           }),
         },
@@ -52,11 +58,11 @@ export default function DashboardLayout() {
   const { role, slug } = useLoaderData<typeof loader>();
   const { setMembeRoles, memberRoles, setCurrentSlug, currentSlug, setAbility } = useStore(
     useShallow((state) => ({
-      setMembeRoles: state.board.setMemberRoles,
-      setCurrentSlug: state.board.setCurrentSlug,
-      setAbility: state.board.setAbility,
-      currentSlug: state.board.currentSlug,
-      memberRoles: state.board.memberRoles,
+      setMembeRoles: state.organization.setMemberRoles,
+      setCurrentSlug: state.organization.setCurrentSlug,
+      setAbility: state.organization.setAbility,
+      currentSlug: state.organization.currentSlug,
+      memberRoles: state.organization.memberRoles,
     })),
   );
 

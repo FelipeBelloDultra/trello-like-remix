@@ -5,16 +5,16 @@ import { useShallow } from "zustand/react/shallow";
 
 import { Skeleton } from "./ui/skeleton";
 
-import { BoardSwitcherRoot } from "~/feature/boards/components/board-switcher/board-switcher-root";
+import { OrganizationSwitcherRoot } from "~/feature/organizations/components/organization-switcher/organization-switcher-root";
 import { useStore } from "~/lib/store";
 import { useTRPC } from "~/lib/trpc/react";
 
 export const LayoutHeader = memo(function LayoutHeader() {
   const trpc = useTRPC();
-  const { data, isPending, error } = useQuery(trpc.boards.listAllByUserId.queryOptions());
+  const { data, isPending, error } = useQuery(trpc.organizations.listAllByUserId.queryOptions());
   const { currentSlug } = useStore(
     useShallow((state) => ({
-      currentSlug: state.board.currentSlug,
+      currentSlug: state.organization.currentSlug,
     })),
   );
 
@@ -32,7 +32,7 @@ export const LayoutHeader = memo(function LayoutHeader() {
         {shouldShowLoadingState ? (
           <Skeleton className="w-[115px] h-7" />
         ) : (
-          <BoardSwitcherRoot currentSlug={currentSlug} boardData={data} />
+          <OrganizationSwitcherRoot currentSlug={currentSlug} organizationData={data} />
         )}
       </div>
     </header>

@@ -13,10 +13,10 @@ export default [
       route("/notifications", "routes/notifications.tsx"),
       route("/account", "routes/account.tsx"),
       route("/dash", "routes/home.tsx"),
-      route("/create-board", "routes/create-board.tsx"),
+      route("/create-organization", "routes/create-organization.tsx"),
     ]),
 
-    route("/select-board/:boardSlug", "routes/select-board.tsx"),
+    route("/select-organization/:organizationSlug", "routes/select-organization.tsx"),
   ]),
 
   route("*", "routes/catchall.tsx"),

@@ -4,25 +4,20 @@ import { z } from "zod";
 import { protectedProcedure } from "~/lib/trpc/trpc.server";
 import { Slug } from "~/utils/slug";
 
-interface BoardSummary {
-  id: string;
-  name: string;
-  slug: string;
-  imageUrl: string | null;
-}
+import type { OrganizationModel } from "~/feature/organizations/models/organization-model";
 
-export const boardsRouter = {
-  findOnyBySlugAndMemberId: protectedProcedure
+export const organizationsRouter = {
+  findOneBySlugAndMemberId: protectedProcedure
     .input(
       z.object({
-        boardSlug: z.string(),
+        organizationSlug: z.string(),
       }),
     )
     .query(async ({ ctx, input }) => {
-      const { boardSlug } = input;
-      const board = await ctx.db.board.findUnique({
+      const { organizationSlug } = input;
+      const organization = await ctx.db.organization.findUnique({
         where: {
-          slug: boardSlug,
+          slug: organizationSlug,
           members: {
             some: {
               userId: ctx.user.id,
@@ -31,18 +26,17 @@ export const boardsRouter = {
         },
       });
 
-      if (!board) {
+      if (!organization) {
         throw new TRPCError({ code: "NOT_FOUND" });
       }
 
-      return board;
+      return organization;
     }),
 
   listAllByUserId: protectedProcedure.query(async ({ ctx }) => {
-    // throw new TRPCError({ code: "NOT_IMPLEMENTED" });
     const userId = ctx.user.id;
 
-    const boardMembers = await ctx.db.boardMember.findMany({
+    const orgMembers = await ctx.db.organizationMember.findMany({
       where: {
         userId,
       },
@@ -52,7 +46,7 @@ export const boardsRouter = {
             isOwner: true,
           },
         },
-        board: {
+        organization: {
           select: {
             id: true,
             name: true,
@@ -63,21 +57,21 @@ export const boardsRouter = {
       },
     });
 
-    const grouped = boardMembers.reduce(
-      (acc, { role, board }) => {
+    const grouped = orgMembers.reduce(
+      (acc, { role, organization }) => {
         const target = role.isOwner ? acc.owner : acc.member;
         target.push({
-          id: board.id,
-          name: board.name,
-          imageUrl: board.imageUrl,
-          slug: board.slug,
+          id: organization.id,
+          name: organization.name,
+          imageUrl: organization.imageUrl,
+          slug: organization.slug,
         });
 
         return acc;
       },
       {
-        owner: [] as Array<BoardSummary>,
-        member: [] as Array<BoardSummary>,
+        owner: [] as Array<OrganizationModel>,
+        member: [] as Array<OrganizationModel>,
       },
     );
 
@@ -85,11 +79,11 @@ export const boardsRouter = {
     grouped.member.sort((a, b) => a.name.localeCompare(b.name));
 
     return [
-      ...(grouped.owner.length > 0 ? [{ isOwner: true, boards: grouped.owner }] : []),
-      ...(grouped.member.length > 0 ? [{ isOwner: false, boards: grouped.member }] : []),
+      ...(grouped.owner.length > 0 ? [{ isOwner: true, organizations: grouped.owner }] : []),
+      ...(grouped.member.length > 0 ? [{ isOwner: false, organizations: grouped.member }] : []),
     ];
   }),
-  createBoard: protectedProcedure
+  createOrganization: protectedProcedure
     .input(
       z.object({
         name: z.string().min(5).max(255),
@@ -104,7 +98,7 @@ export const boardsRouter = {
         const { description, imageUrl, name } = input;
 
         const slug = Slug.createFromText(name);
-        const existBySlug = await tx.board.findUnique({
+        const existBySlug = await tx.organization.findUnique({
           where: {
             slug: slug.value,
           },
@@ -114,7 +108,7 @@ export const boardsRouter = {
           slug.addSuffix();
         }
 
-        const board = await tx.board.create({
+        const organization = await tx.organization.create({
           data: {
             name,
             description,
@@ -126,8 +120,8 @@ export const boardsRouter = {
         const ownerRole = await tx.role.create({
           data: {
             name: "Owner",
-            description: "Full access to this board",
-            boardId: board.id,
+            description: "Full access to this organization",
+            organizationId: organization.id,
             isOwner: true,
           },
         });
@@ -140,15 +134,15 @@ export const boardsRouter = {
           })),
         });
 
-        await tx.boardMember.create({
+        await tx.organizationMember.create({
           data: {
             userId,
-            boardId: board.id,
+            organizationId: organization.id,
             roleId: ownerRole.id,
           },
         });
 
-        return board;
+        return organization;
       });
     }),
 } satisfies TRPCRouterRecord;

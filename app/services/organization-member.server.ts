@@ -2,29 +2,29 @@ import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 
 import { protectedProcedure } from "~/lib/trpc/trpc.server";
 
-export const boardMembersRouter = {
-  loadRoleByBoard: protectedProcedure.query(async ({ ctx }) => {
+export const organizationMembersRouter = {
+  loadRoleByOrganization: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.user.id;
-    const boardSlug = ctx.boardSlug;
+    const organizationSlug = ctx.organizationSlug;
 
-    if (!boardSlug) {
+    if (!organizationSlug) {
       throw new TRPCError({ code: "UNAUTHORIZED" });
     }
 
-    const board = await ctx.db.board.findUnique({
+    const organization = await ctx.db.organization.findUnique({
       where: {
-        slug: boardSlug,
+        slug: organizationSlug,
       },
     });
 
-    if (!board) {
+    if (!organization) {
       throw new TRPCError({ code: "UNAUTHORIZED" });
     }
 
-    const boardMemberData = await ctx.db.boardMember.findUnique({
+    const organizationMemberData = await ctx.db.organizationMember.findUnique({
       where: {
-        userId_boardId: {
-          boardId: board.id,
+        userId_organizationId: {
+          organizationId: organization.id,
           userId,
         },
       },
@@ -49,10 +49,10 @@ export const boardMembersRouter = {
       },
     });
 
-    if (!boardMemberData) {
+    if (!organizationMemberData) {
       throw new TRPCError({ code: "UNAUTHORIZED" });
     }
-    const { permissions: rawPermissions, ...role } = boardMemberData.role;
+    const { permissions: rawPermissions, ...role } = organizationMemberData.role;
 
     return {
       role: {

@@ -29,33 +29,33 @@ const permissionsSeed = [
     description: "Allows deleting a project permanently.",
   },
 
-  // Board permissions
+  // Organization permissions
   {
-    subject: "board",
+    subject: "organization",
     action: "view",
-    name: "View Board",
-    description: "Allows viewing the board and its content.",
+    name: "View organization",
+    description: "Allows viewing the organization and its content.",
   },
   {
-    subject: "board",
+    subject: "organization",
     action: "create",
-    name: "Create Board",
-    description: "Allows creating new boards.",
+    name: "Create organization",
+    description: "Allows creating new organizations.",
   },
   {
-    subject: "board",
+    subject: "organization",
     action: "edit",
-    name: "Edit Board",
-    description: "Allows editing board details like title and description.",
+    name: "Edit organization",
+    description: "Allows editing organization details like title and description.",
   },
   {
-    subject: "board",
+    subject: "organization",
     action: "delete",
-    name: "Delete Board",
-    description: "Allows deleting the board permanently.",
+    name: "Delete organization",
+    description: "Allows deleting the organization permanently.",
   },
   {
-    subject: "board",
+    subject: "organization",
     action: "manage_members",
     name: "Manage Members",
     description: "Allows adding/removing members and changing their roles.",
@@ -66,7 +66,7 @@ const permissionsSeed = [
     subject: "column",
     action: "create",
     name: "Create Column",
-    description: "Allows creating new columns within a board.",
+    description: "Allows creating new columns within a project.",
   },
   {
     subject: "column",
@@ -78,7 +78,7 @@ const permissionsSeed = [
     subject: "column",
     action: "delete",
     name: "Delete Column",
-    description: "Allows deleting columns from the board.",
+    description: "Allows deleting columns from the project.",
   },
 
   // Task permissions

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { CreateBoardForm } from "../components/create-board-form";
+import { CreateOrganizationForm } from "../components/create-organization-form";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -23,7 +23,7 @@ import {
 } from "~/components/ui/drawer";
 import { useMediaQuery } from "~/hooks/use-media-query";
 
-export function CreateBoardPage() {
+export function CreateOrganizationPage() {
   const [open, setOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
@@ -31,19 +31,20 @@ export function CreateBoardPage() {
     return (
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button variant="outline">Create board</Button>
+          <Button variant="outline">Create organization</Button>
         </DialogTrigger>
 
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Create board</DialogTitle>
+            <DialogTitle>Create organization</DialogTitle>
 
             <DialogDescription>
-              Create a new board to organize your tasks, projects, or workflows. Give it a name and start planning.
+              Create a new organization to organize your tasks, projects, or workflows. Give it a name and start
+              planning.
             </DialogDescription>
           </DialogHeader>
 
-          <CreateBoardForm />
+          <CreateOrganizationForm />
         </DialogContent>
       </Dialog>
     );
@@ -52,20 +53,20 @@ export function CreateBoardPage() {
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <Button variant="outline">Create board</Button>
+        <Button variant="outline">Create organization</Button>
       </DrawerTrigger>
 
       <DrawerContent>
         <DrawerHeader className="text-left">
-          <DrawerTitle>Create board</DrawerTitle>
+          <DrawerTitle>Create organization</DrawerTitle>
 
           <DrawerDescription>
-            Create a new board to organize your tasks, projects, or workflows. Give it a name and start planning.
+            Create a new organization to organize your tasks, projects, or workflows. Give it a name and start planning.
           </DrawerDescription>
         </DrawerHeader>
 
         <div className="px-4">
-          <CreateBoardForm />
+          <CreateOrganizationForm />
         </div>
 
         <DrawerFooter className="pt-2">

@@ -2,12 +2,12 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod";
 
-import { boardSlugCookie } from "../cookies.server";
+import { organizationSlugCookie } from "../cookies.server";
 
 import { auth } from "~/lib/auth.server";
 import { prisma } from "~/lib/prisma.server";
 
-const boardSlugSchema = z.string();
+const organizationSlugSchema = z.string();
 
 // Create the tRPC context, which includes the database client and the potentially authenticated user. This will provide convenient access to both within our tRPC procedures.
 export const createTRPCContext = async (opts: { headers: Headers }) => {
@@ -22,9 +22,9 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
   }
 
   const headerCookies = headers.get("cookie");
-  const boardSlug = await boardSlugCookie.parse(headerCookies);
-  const parsedBoardSlug = boardSlugSchema.safeParse(boardSlug);
-  const finalBoardSlug = parsedBoardSlug.success ? parsedBoardSlug.data : null;
+  const orgSlug = await organizationSlugCookie.parse(headerCookies);
+  const parsedSlug = organizationSlugSchema.safeParse(orgSlug);
+  const slug = parsedSlug.success ? parsedSlug.data : null;
 
   const source = opts.headers.get("x-trpc-source") ?? "unknown";
   console.log(">>> tRPC Request from", source, "by", authSession.user.email);
@@ -32,7 +32,7 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
   return {
     db: prisma,
     user: authSession.user,
-    boardSlug: finalBoardSlug,
+    organizationSlug: slug,
   };
 };
 type Context = Awaited<ReturnType<typeof createTRPCContext>>;

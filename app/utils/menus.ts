@@ -36,15 +36,15 @@ export interface SidebarSubmenuItem {
 
 export const sidebarMenu: SidebarMenuGroup[] = [
   {
-    label: "My boards",
-    key: generateKey("my-boards"),
+    label: "My organization",
+    key: generateKey("my-organization"),
     menus: [
       {
         type: "link",
-        title: "Create new board",
-        path: "/create-board",
+        title: "Create new organization",
+        path: "/create-organization",
         icon: Plus,
-        key: generateKey("my-board-new-board"),
+        key: generateKey("my-organizations-new-organization"),
       },
     ],
   },
