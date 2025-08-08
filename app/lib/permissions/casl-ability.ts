@@ -10,7 +10,7 @@ export function defineAbilitiesFor(permissions: string[]): AppAbility {
   const { can, rules } = new AbilityBuilder<PureAbility<[Actions, Subjects]>>(PureAbility as AbilityClass<AppAbility>);
 
   for (const permission of permissions) {
-    const [subjectRaw, actionRaw] = permission.split(":");
+    const [actionRaw, subjectRaw] = permission.split(":");
     if (!subjectRaw || !actionRaw) continue;
 
     const subject = (subjectRaw.charAt(0).toUpperCase() + subjectRaw.slice(1)) as Subjects;
