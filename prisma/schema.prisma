@@ -21,7 +21,7 @@ model User {
   image         String?
 
   createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   boardMembers  BoardMember[]
   sessions      Session[]
@@ -32,37 +32,37 @@ model User {
   @@map("users")
 }
 
-model Board {
+model Organization {
   id          String  @id @default(uuid())
   slug        String  @unique
   name        String
   description String?
   imageUrl    String? @map("image_url")
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   roles   Role[]
   members BoardMember[]
   columns Column[]
   invites Invite[]
 
-  @@map("boards")
+  @@map("organizations")
 }
 
 model Role {
-  id          String  @id @default(uuid())
-  name        String
-  description String?
-  isOwner     Boolean @default(false) @map("is_owner")
-  boardId     String  @map("role_id")
+  id             String  @id @default(uuid())
+  name           String
+  description    String?
+  isOwner        Boolean @default(false) @map("is_owner")
+  organizationId String  @map("organization_id")
 
-  board       Board            @relation(fields: [boardId], references: [id])
-  permissions RolePermission[]
-  members     BoardMember[]
-  invites     Invite[]
+  organization Organization     @relation(fields: [organizationId], references: [id])
+  permissions  RolePermission[]
+  members      BoardMember[]
+  invites      Invite[]
 
-  @@unique([boardId, name])
+  @@unique([organizationId, name])
   @@map("roles")
 }
 
@@ -90,33 +90,33 @@ model RolePermission {
 }
 
 model BoardMember {
-  id       String   @id @default(uuid())
-  user     User     @relation(fields: [userId], references: [id])
-  board    Board    @relation(fields: [boardId], references: [id])
-  role     Role     @relation(fields: [roleId], references: [id])
-  joinedAt DateTime @default(now()) @map("joined_at")
+  id             String       @id @default(uuid())
+  user           User         @relation(fields: [userId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  role           Role         @relation(fields: [roleId], references: [id])
+  joinedAt       DateTime     @default(now()) @map("joined_at")
+  userId         String       @map("user_id")
+  organizationId String       @map("organization_id")
+  roleId         String       @map("role_id")
 
-  userId   String
-  boardId  String
-  roleId   String
   tasks    Task[]
   comments Comment[]
 
-  @@unique([userId, boardId])
+  @@unique([userId, organizationId])
   @@map("board_members")
 }
 
 model Column {
-  id      String @id @default(uuid())
-  title   String
-  order   Int
-  boardId String @map("board_id")
+  id             String @id @default(uuid())
+  title          String
+  order          Int
+  organizationId String @map("organization_id")
 
   createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt @map("updated_at")
 
-  board Board  @relation(fields: [boardId], references: [id])
-  tasks Task[]
+  organization Organization @relation(fields: [organizationId], references: [id])
+  tasks        Task[]
 
   @@map("columns")
 }
@@ -135,7 +135,7 @@ model Task {
   assignee BoardMember? @relation(fields: [assigneeId], references: [id])
 
   createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt
+  updatedAt DateTime  @updatedAt @map("updated_at")
   comments  Comment[]
 
   @@map("tasks")
@@ -207,20 +207,20 @@ model Verification {
 }
 
 model Invite {
-  id          String       @id @default(uuid())
-  boardId     String       @map("board_id")
-  email       String
-  invitedById String       @map("invited_by")
-  roleId      String       @map("role_id")
-  token       String       @unique
-  status      InviteStatus @default(PENDING)
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  email          String
+  invitedById    String       @map("invited_by")
+  roleId         String       @map("role_id")
+  token          String       @unique
+  status         InviteStatus @default(PENDING)
 
-  board     Board @relation(fields: [boardId], references: [id])
-  invitedBy User  @relation(fields: [invitedById], references: [id])
-  role      Role  @relation(fields: [roleId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id])
+  invitedBy    User         @relation(fields: [invitedById], references: [id])
+  role         Role         @relation(fields: [roleId], references: [id])
 
   createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("invites")
 }
