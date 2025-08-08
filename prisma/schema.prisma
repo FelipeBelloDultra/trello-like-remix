@@ -23,16 +23,21 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt
 
-  boardMembers BoardMember[]
-  sessions     Session[]
-  accounts     Account[]
+  boardMembers  BoardMember[]
+  sessions      Session[]
+  accounts      Account[]
+  invites       Invite[]
+  notifications Notification[]
 
   @@map("users")
 }
 
 model Board {
-  id    String @id @default(uuid())
-  title String
+  id          String  @id @default(uuid())
+  slug        String  @unique
+  name        String
+  description String?
+  imageUrl    String? @map("image_url")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -40,6 +45,7 @@ model Board {
   roles   Role[]
   members BoardMember[]
   columns Column[]
+  invites Invite[]
 
   @@map("boards")
 }
@@ -48,11 +54,13 @@ model Role {
   id          String  @id @default(uuid())
   name        String
   description String?
+  isOwner     Boolean @default(false) @map("is_owner")
   boardId     String  @map("role_id")
 
   board       Board            @relation(fields: [boardId], references: [id])
   permissions RolePermission[]
   members     BoardMember[]
+  invites     Invite[]
 
   @@unique([boardId, name])
   @@map("roles")
@@ -187,12 +195,59 @@ model Account {
 }
 
 model Verification {
-  id         String    @id
+  id         String @id
   identifier String
   value      String
-  expiresAt  DateTime  @map("expires_at")
-  createdAt  DateTime? @map("created_at")
-  updatedAt  DateTime? @map("updated_at")
+
+  expiresAt DateTime  @map("expires_at")
+  createdAt DateTime? @map("created_at")
+  updatedAt DateTime? @map("updated_at")
 
   @@map("verifications")
+}
+
+model Invite {
+  id          String       @id @default(uuid())
+  boardId     String       @map("board_id")
+  email       String
+  invitedById String       @map("invited_by")
+  roleId      String       @map("role_id")
+  token       String       @unique
+  status      InviteStatus @default(PENDING)
+
+  board     Board @relation(fields: [boardId], references: [id])
+  invitedBy User  @relation(fields: [invitedById], references: [id])
+  role      Role  @relation(fields: [roleId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt
+
+  @@map("invites")
+}
+
+model Notification {
+  id     String           @id @default(uuid())
+  userId String           @map("user_id")
+  type   NotificationType
+  data   Json
+  readAt DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}
+
+enum NotificationType {
+  INVITE
+  MENTION
+  COMMENT
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
 }
