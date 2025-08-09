@@ -15,6 +15,8 @@ export default [
       route("/dashboard", "routes/dashboard.tsx"),
       route("/create-organization", "routes/create-organization.tsx"),
 
+      route("/forbidden", "routes/forbidden.tsx"),
+
       route("/members", "routes/manage-members.tsx"),
       route("/members/invite", "routes/invite-members.tsx"),
 

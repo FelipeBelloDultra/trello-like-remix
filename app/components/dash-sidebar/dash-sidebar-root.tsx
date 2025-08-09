@@ -5,22 +5,24 @@ import { NavUser } from "./nav-user";
 import { Separator } from "../ui/separator";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarRail } from "../ui/sidebar";
 
+import { useFilteredSidebarMenu } from "~/hooks/use-filtered-sidebar-menu";
 import { useStore } from "~/lib/store";
-import { sidebarMenu } from "~/utils/menus";
 
 import type { ComponentProps } from "react";
 
 export function DashSidebarRoot({ ...props }: ComponentProps<typeof Sidebar>) {
-  const { user } = useStore(
+  const { user, ability } = useStore(
     useShallow((state) => ({
       user: state.authentication.authenticatedUser,
+      ability: state.organization.ability,
     })),
   );
+  const filteredMenu = useFilteredSidebarMenu(ability);
 
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarContent>
-        <NavMain items={sidebarMenu} />
+        <NavMain items={filteredMenu} />
       </SidebarContent>
 
       <Separator />

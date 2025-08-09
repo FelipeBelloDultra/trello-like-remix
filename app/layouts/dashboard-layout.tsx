@@ -1,14 +1,16 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { data, Outlet, useLoaderData, useLocation, useNavigation } from "react-router";
+import { data, Outlet, redirect, useLoaderData, useLocation, useNavigation } from "react-router";
 import { useShallow } from "zustand/react/shallow";
 
 import { DashSidebarRoot } from "~/components/dash-sidebar/dash-sidebar-root";
 import { LayoutHeader } from "~/components/layout-header";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "~/components/ui/sidebar";
 import { organizationSlugCookie } from "~/lib/cookies.server";
+import { defineAbilitiesFor } from "~/lib/permissions/casl-ability";
 import { useStore } from "~/lib/store";
 import { caller } from "~/lib/trpc/server";
+import { findAbilitiesByPath } from "~/utils/menus";
 
 import type { Route } from "./+types/dashboard-layout";
 
@@ -21,14 +23,41 @@ export const meta = () => [
 export async function loader(args: Route.LoaderArgs) {
   const cookie = args.request.headers.get("cookie");
   const slug = await organizationSlugCookie.parse(cookie);
+  const currentPath = new URL(args.request.url).pathname;
 
   if (!slug || typeof slug !== "string") {
+    const ability = defineAbilitiesFor([]);
+    const requiredAbilities = findAbilitiesByPath(currentPath);
+
+    if (requiredAbilities) {
+      const allowed = requiredAbilities.some(({ subject, actions }) =>
+        actions.some((action) => ability.can(action, subject)),
+      );
+
+      if (!allowed) {
+        return redirect("/forbidden");
+      }
+    }
+
     return data({ role: null, slug: null });
   }
 
   try {
     const api = await caller(args);
     const { role } = await api.organizationMember.loadRoleByOrganization();
+
+    const ability = defineAbilitiesFor(role.permissions);
+    const requiredAbilities = findAbilitiesByPath(currentPath);
+
+    if (requiredAbilities) {
+      const allowed = requiredAbilities.some(({ subject, actions }) =>
+        actions.some((action) => ability.can(action, subject)),
+      );
+
+      if (!allowed) {
+        return redirect("/forbidden");
+      }
+    }
 
     return data({
       role,

@@ -81,7 +81,7 @@ export const sidebarMenu: SidebarMenuGroup[] = [
         path: "/members",
         title: "List members",
         type: "link",
-        abilities: [{ subject: "Organization", actions: ["manage_members"] }],
+        abilities: [{ subject: "Member", actions: ["view", "edit", "delete"] }],
       },
       {
         icon: Send,
@@ -89,7 +89,7 @@ export const sidebarMenu: SidebarMenuGroup[] = [
         path: "/members/invite",
         title: "Invite member",
         type: "link",
-        abilities: [{ subject: "Organization", actions: ["manage_members"] }],
+        abilities: [{ subject: "Member", actions: ["view", "create"] }],
       },
     ],
   },
@@ -103,6 +103,7 @@ export const sidebarMenu: SidebarMenuGroup[] = [
         path: "/permissions",
         title: "Manage permissions",
         type: "link",
+        abilities: [{ subject: "Permission", actions: ["create", "view"] }],
       },
     ],
   },
@@ -127,3 +128,23 @@ export const sidebarMenu: SidebarMenuGroup[] = [
     ],
   },
 ];
+
+export function findAbilitiesByPath(path: string): AbilityRequirement[] | null {
+  for (const group of sidebarMenu) {
+    for (const menu of group.menus) {
+      if (menu.type === "link" && menu.path === path) {
+        return menu.abilities ?? null;
+      }
+
+      if (menu.type === "parent") {
+        const found = menu.submenus.find((sub) => sub.path === path);
+
+        if (found) {
+          return found.abilities ?? menu.abilities ?? null;
+        }
+      }
+    }
+  }
+
+  return null;
+}
