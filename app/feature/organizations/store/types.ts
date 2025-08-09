@@ -10,7 +10,6 @@ export type OrganizationStore = {
 export type OrganizationActions = {
   setMemberRoles(memberRoles: MemberRolesModel): void;
   setCurrentSlug(slug: string): void;
-  setAbility(permissions: Array<string>): void;
 };
 
 export type OrganizationSlice = OrganizationActions & OrganizationStore;

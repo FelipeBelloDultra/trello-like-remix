@@ -56,11 +56,10 @@ export default function DashboardLayout() {
   const navigation = useNavigation();
   const location = useLocation();
   const { role, slug } = useLoaderData<typeof loader>();
-  const { setMembeRoles, memberRoles, setCurrentSlug, currentSlug, setAbility } = useStore(
+  const { setMembeRoles, memberRoles, setCurrentSlug, currentSlug } = useStore(
     useShallow((state) => ({
       setMembeRoles: state.organization.setMemberRoles,
       setCurrentSlug: state.organization.setCurrentSlug,
-      setAbility: state.organization.setAbility,
       currentSlug: state.organization.currentSlug,
       memberRoles: state.organization.memberRoles,
     })),
@@ -77,9 +76,8 @@ export default function DashboardLayout() {
   useEffect(() => {
     if (role && role.id !== memberRoles.id) {
       setMembeRoles(role);
-      setAbility(role.permissions);
     }
-  }, [role, setMembeRoles, memberRoles, setAbility]);
+  }, [role, setMembeRoles, memberRoles]);
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;

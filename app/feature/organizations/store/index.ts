@@ -19,16 +19,12 @@ export const createOrganizationSlice: StoreSlice<OrganizationSlice> = (set) => (
   setMemberRoles(memberRoles) {
     set((prevState) => {
       prevState.organization.memberRoles = memberRoles;
+      prevState.organization.ability = defineAbilitiesFor(memberRoles.permissions);
     });
   },
   setCurrentSlug(slug) {
     set((prevState) => {
       prevState.organization.currentSlug = slug;
-    });
-  },
-  setAbility(permissions) {
-    set((prevState) => {
-      prevState.organization.ability = defineAbilitiesFor(permissions);
     });
   },
 });
