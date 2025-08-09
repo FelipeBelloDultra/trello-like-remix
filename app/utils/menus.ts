@@ -1,8 +1,15 @@
-import { BadgeCheck, Bell, Home, LayoutDashboard, Plus, User } from "lucide-react";
+import { BadgeCheck, Bell, LayoutDashboard, Plus, Send, Shield, UsersRound } from "lucide-react";
 
 import { generateKey } from "./strings";
 
 import type { LucideIcon } from "lucide-react";
+import type { Actions } from "~/lib/permissions/actions/actions";
+import type { Subjects } from "~/lib/permissions/subjects/subjects";
+
+export interface AbilityRequirement {
+  subject: Subjects;
+  actions: Actions[];
+}
 
 export interface SidebarMenuGroup {
   label: string;
@@ -19,11 +26,13 @@ export interface SidebarMenuItemBase {
 export interface SidebarMenuLinkItem extends SidebarMenuItemBase {
   type: "link";
   path: string;
+  abilities?: AbilityRequirement[];
 }
 
 export interface SidebarMenuParentItem extends SidebarMenuItemBase {
   type: "parent";
   submenus: SidebarSubmenuItem[];
+  abilities?: AbilityRequirement[];
 }
 
 export type SidebarMenuItem = SidebarMenuLinkItem | SidebarMenuParentItem;
@@ -32,6 +41,7 @@ export interface SidebarSubmenuItem {
   title: string;
   path: string;
   key: string;
+  abilities?: AbilityRequirement[];
 }
 
 export const sidebarMenu: SidebarMenuGroup[] = [
@@ -62,33 +72,37 @@ export const sidebarMenu: SidebarMenuGroup[] = [
     ],
   },
   {
-    label: "Board",
-    key: generateKey("board"),
+    label: "Members",
+    key: generateKey("members"),
     menus: [
       {
+        icon: UsersRound,
+        key: generateKey("members-user"),
+        path: "/members",
+        title: "List members",
         type: "link",
-        title: "Dashboard",
-        path: "/dashboard",
-        icon: Home,
-        key: generateKey("main-dashboard"),
+        abilities: [{ subject: "Organization", actions: ["manage_members"] }],
       },
       {
-        type: "parent",
-        title: "Users",
-        key: generateKey("main-users"),
-        icon: User,
-        submenus: [
-          {
-            title: "Admins",
-            path: "/users/admins",
-            key: generateKey("main-users-admins"),
-          },
-          {
-            title: "Customers",
-            path: "/users/customers",
-            key: generateKey("main-users-customers"),
-          },
-        ],
+        icon: Send,
+        key: generateKey("members-invite"),
+        path: "/members/invite",
+        title: "Invite member",
+        type: "link",
+        abilities: [{ subject: "Organization", actions: ["manage_members"] }],
+      },
+    ],
+  },
+  {
+    label: "Permissions",
+    key: generateKey("permissions"),
+    menus: [
+      {
+        icon: Shield,
+        key: generateKey("permissions-manage"),
+        path: "/permissions",
+        title: "Manage permissions",
+        type: "link",
       },
     ],
   },

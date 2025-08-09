@@ -14,7 +14,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   });
 
   if (userSession) {
-    return redirect("/dash");
+    return redirect("/dashboard");
   }
 
   return;

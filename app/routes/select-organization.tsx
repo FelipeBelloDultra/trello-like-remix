@@ -11,7 +11,7 @@ export async function loader(args: Route.LoaderArgs) {
     organizationSlug: args.params.organizationSlug,
   });
 
-  return redirect("/dash", {
+  return redirect("/dashboard", {
     headers: {
       "Set-Cookie": await organizationSlugCookie.serialize(organization.slug),
     },

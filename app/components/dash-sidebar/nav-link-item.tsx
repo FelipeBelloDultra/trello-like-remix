@@ -25,7 +25,7 @@ export function NavLinkItem({ menu, isDropdown = false }: SidebarLinkItemProps) 
 
   return (
     <Element asChild {...elementAttrs}>
-      <NavLink to={menu.path}>
+      <NavLink to={menu.path} end>
         {({ isActive }) => (
           <>
             {menu.icon && <menu.icon />}

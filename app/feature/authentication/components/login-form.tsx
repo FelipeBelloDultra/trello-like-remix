@@ -51,7 +51,7 @@ export function LoginForm() {
         { email, password },
         {
           onSuccess: async () => {
-            navigate("/dash", {
+            navigate("/dashboard", {
               replace: true,
             });
             resolve();

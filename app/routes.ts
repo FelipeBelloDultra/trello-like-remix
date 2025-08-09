@@ -12,8 +12,13 @@ export default [
     layout("layouts/dashboard-layout.tsx", [
       route("/notifications", "routes/notifications.tsx"),
       route("/account", "routes/account.tsx"),
-      route("/dash", "routes/home.tsx"),
+      route("/dashboard", "routes/dashboard.tsx"),
       route("/create-organization", "routes/create-organization.tsx"),
+
+      route("/members", "routes/manage-members.tsx"),
+      route("/members/invite", "routes/invite-members.tsx"),
+
+      route("/permissions", "routes/manage-permissions.tsx"),
     ]),
 
     route("/select-organization/:organizationSlug", "routes/select-organization.tsx"),
