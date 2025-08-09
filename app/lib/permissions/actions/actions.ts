@@ -1,10 +1,3 @@
-export type Actions =
-  | "view"
-  | "create"
-  | "edit"
-  | "delete"
-  | "manage_members"
-  | "assign"
-  | "move"
-  | "comment"
-  | "view_comments";
+export type Actions = "view" | "create" | "edit" | "delete" | "assign";
+
+export const arrayOfActions: Array<Actions> = ["view", "create", "edit", "delete", "assign"];

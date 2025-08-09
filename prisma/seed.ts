@@ -3,134 +3,175 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 const permissionsSeed = [
-  // Project permissions
-  {
-    subject: "project",
-    action: "view",
-    name: "View Project",
-    description: "Allows viewing project details and its content.",
-  },
-  {
-    subject: "project",
-    action: "create",
-    name: "Create Project",
-    description: "Allows creating new projects within an organization.",
-  },
-  {
-    subject: "project",
-    action: "edit",
-    name: "Edit Project",
-    description: "Allows editing project details like name and description.",
-  },
-  {
-    subject: "project",
-    action: "delete",
-    name: "Delete Project",
-    description: "Allows deleting a project permanently.",
-  },
-
   // Organization permissions
   {
-    subject: "organization",
-    action: "view",
-    name: "View organization",
-    description: "Allows viewing the organization and its content.",
-  },
-  {
-    subject: "organization",
-    action: "create",
-    name: "Create organization",
-    description: "Allows creating new organizations.",
-  },
-  {
-    subject: "organization",
+    name: "Edit Organization",
+    description: "Allows editing organization details",
     action: "edit",
-    name: "Edit organization",
-    description: "Allows editing organization details like title and description.",
+    subject: "Organization",
   },
   {
-    subject: "organization",
+    name: "Delete Organization",
+    description: "Allows deleting the organization",
     action: "delete",
-    name: "Delete organization",
-    description: "Allows deleting the organization permanently.",
+    subject: "Organization",
+  },
+
+  // Project permissions
+  {
+    name: "View Project",
+    description: "Allows viewing project details",
+    action: "view",
+    subject: "Project",
   },
   {
-    subject: "organization",
-    action: "manage_members",
-    name: "Manage Members",
-    description: "Allows adding/removing members and changing their roles.",
+    name: "Create Project",
+    description: "Allows creating new projects",
+    action: "create",
+    subject: "Project",
+  },
+  {
+    name: "Edit Project",
+    description: "Allows editing project details",
+    action: "edit",
+    subject: "Project",
+  },
+  {
+    name: "Delete Project",
+    description: "Allows deleting projects",
+    action: "delete",
+    subject: "Project",
+  },
+
+  // Member permissions (formerly manage_members)
+  {
+    subject: "member",
+    action: "view",
+    name: "View Members",
+    description: "Allows viewing members in the organization.",
+  },
+  {
+    subject: "member",
+    action: "create",
+    name: "Add Members",
+    description: "Allows adding new members to the organization.",
+  },
+  { subject: "member", action: "edit", name: "Edit Members", description: "Allows editing member roles and details." },
+  {
+    subject: "member",
+    action: "delete",
+    name: "Remove Members",
+    description: "Allows removing members from the organization.",
+  },
+
+  // Permission management permissions
+  {
+    subject: "permission",
+    action: "view",
+    name: "View Permissions",
+    description: "Allows viewing permissions and roles.",
+  },
+  {
+    subject: "permission",
+    action: "create",
+    name: "Create Permissions",
+    description: "Allows creating new permissions or roles.",
+  },
+  {
+    subject: "permission",
+    action: "edit",
+    name: "Edit Permissions",
+    description: "Allows editing permissions or roles.",
+  },
+  {
+    subject: "permission",
+    action: "delete",
+    name: "Delete Permissions",
+    description: "Allows deleting permissions or roles.",
   },
 
   // Column permissions
   {
-    subject: "column",
-    action: "create",
+    name: "View Column",
+    description: "Allows viewing board columns",
+    action: "view",
+    subject: "Column",
+  },
+  {
     name: "Create Column",
-    description: "Allows creating new columns within a project.",
+    description: "Allows adding new columns to the board",
+    action: "create",
+    subject: "Column",
   },
   {
-    subject: "column",
-    action: "edit",
     name: "Edit Column",
-    description: "Allows editing column titles and order.",
+    description: "Allows renaming or modifying columns",
+    action: "edit",
+    subject: "Column",
   },
   {
-    subject: "column",
-    action: "delete",
     name: "Delete Column",
-    description: "Allows deleting columns from the project.",
+    description: "Allows deleting columns from the board",
+    action: "delete",
+    subject: "Column",
   },
 
   // Task permissions
   {
-    subject: "task",
-    action: "create",
+    name: "View Task",
+    description: "Allows viewing task details",
+    action: "view",
+    subject: "Task",
+  },
+  {
     name: "Create Task",
-    description: "Allows creating tasks within columns.",
+    description: "Allows creating new tasks",
+    action: "create",
+    subject: "Task",
   },
   {
-    subject: "task",
-    action: "edit",
     name: "Edit Task",
-    description: "Allows editing task details such as title and description.",
+    description: "Allows editing task details",
+    action: "edit",
+    subject: "Task",
   },
   {
-    subject: "task",
-    action: "assign",
-    name: "Assign Task",
-    description: "Allows assigning tasks to users.",
-  },
-  {
-    subject: "task",
-    action: "delete",
     name: "Delete Task",
-    description: "Allows deleting tasks.",
+    description: "Allows deleting tasks",
+    action: "delete",
+    subject: "Task",
   },
   {
-    subject: "task",
-    action: "move",
-    name: "Move Task",
-    description: "Allows moving tasks between columns or changing order.",
-  },
-  {
-    subject: "task",
-    action: "comment",
-    name: "Comment on Task",
-    description: "Allows adding comments to tasks.",
-  },
-  {
-    subject: "task",
-    action: "view_comments",
-    name: "View Comments",
-    description: "Allows viewing comments on tasks.",
+    name: "Assign Task",
+    description: "Allows assigning users to tasks",
+    action: "assign",
+    subject: "Task",
   },
 
   // Comment permissions
   {
-    subject: "comment",
-    action: "delete",
+    name: "View Comment",
+    description: "Allows reading comments on tasks",
+    action: "view",
+    subject: "Comment",
+  },
+  {
+    name: "Create Comment",
+    description: "Allows adding new comments to tasks",
+    action: "create",
+    subject: "Comment",
+  },
+  {
+    name: "Edit Comment",
+    description: "Allows editing own comments",
+    action: "edit",
+    subject: "Comment",
+  },
+  {
     name: "Delete Comment",
-    description: "Allows deleting comments on tasks.",
+    description: "Allows deleting own comments",
+    action: "delete",
+    subject: "Comment",
   },
 ];
 

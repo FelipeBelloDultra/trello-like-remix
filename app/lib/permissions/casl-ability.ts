@@ -1,7 +1,8 @@
 import { AbilityBuilder, PureAbility } from "@casl/ability";
 
-import type { Actions } from "./actions/actions";
-import type { Subjects } from "./subjects/subjects";
+import { type Actions, arrayOfActions } from "./actions/actions";
+import { arrayOfSubjects, type Subjects } from "./subjects/subjects";
+
 import type { AbilityClass } from "@casl/ability";
 
 export type AppAbility = PureAbility<[Actions, Subjects]>;
@@ -16,12 +17,9 @@ export function defineAbilitiesFor(permissions: string[]): AppAbility {
     const subject = (subjectRaw.charAt(0).toUpperCase() + subjectRaw.slice(1)) as Subjects;
     const action = actionRaw as Actions;
 
-    if (
-      ["view", "create", "edit", "delete", "manage_members", "assign", "move", "comment", "view_comments"].includes(
-        action,
-      ) &&
-      ["Project", "Organization", "Column", "Task", "Comment", "User"].includes(subject)
-    ) {
+    console.log({ subject, action });
+
+    if (arrayOfActions.includes(action) && arrayOfSubjects.includes(subject)) {
       can(action, subject);
     }
   }
