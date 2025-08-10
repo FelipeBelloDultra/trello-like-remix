@@ -21,7 +21,7 @@ export const LayoutHeader = memo(function LayoutHeader() {
   const shouldShowLoadingState = isPending || error;
 
   return (
-    <header className="sticky top-0 z-50 flex w-full items-center border-b justify-between px-4 md:py-4 py-2">
+    <header className="bg-background sticky top-0 z-50 flex w-full items-center border-b justify-between px-4 md:py-4 py-2">
       <div className="flex h-(--header-height) w-full items-center gap-2">
         <div className="bg-sidebar-primary text-sidebar-primary-foreground md:flex aspect-square size-8 items-center justify-center rounded-lg mr-2 hidden">
           <Command className="size-6" />
