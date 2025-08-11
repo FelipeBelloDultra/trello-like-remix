@@ -1,6 +1,7 @@
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
 import { z } from "zod";
 
+import { createOrganizationSchema } from "~/feature/organizations/schemas/create-organization";
 import { protectedProcedure } from "~/lib/trpc/trpc.server";
 import { Slug } from "~/utils/slug";
 
@@ -83,66 +84,58 @@ export const organizationsRouter = {
       ...(grouped.member.length > 0 ? [{ isOwner: false, organizations: grouped.member }] : []),
     ];
   }),
-  createOrganization: protectedProcedure
-    .input(
-      z.object({
-        name: z.string().min(5).max(255),
-        description: z.string().max(255).min(10).nullable(),
-        imageUrl: z.string().nullable(),
-      }),
-    )
-    .mutation(async ({ ctx, input }) => {
-      const userId = ctx.user.id;
+  createOrganization: protectedProcedure.input(createOrganizationSchema).mutation(async ({ ctx, input }) => {
+    const userId = ctx.user.id;
 
-      return await ctx.db.$transaction(async (tx) => {
-        const { description, imageUrl, name } = input;
+    return await ctx.db.$transaction(async (tx) => {
+      const { description, imageUrl, name } = input;
 
-        const slug = Slug.createFromText(name);
-        const existBySlug = await tx.organization.findUnique({
-          where: {
-            slug: slug.value,
-          },
-        });
-
-        if (existBySlug) {
-          slug.addSuffix();
-        }
-
-        const organization = await tx.organization.create({
-          data: {
-            name,
-            description,
-            imageUrl,
-            slug: slug.value,
-          },
-        });
-
-        const ownerRole = await tx.role.create({
-          data: {
-            name: "Owner",
-            description: "Full access to this organization",
-            organizationId: organization.id,
-            isOwner: true,
-          },
-        });
-
-        const permissions = await tx.permission.findMany();
-        await tx.rolePermission.createMany({
-          data: permissions.map((p) => ({
-            roleId: ownerRole.id,
-            permissionId: p.id,
-          })),
-        });
-
-        await tx.organizationMember.create({
-          data: {
-            userId,
-            organizationId: organization.id,
-            roleId: ownerRole.id,
-          },
-        });
-
-        return organization;
+      const slug = Slug.createFromText(name);
+      const existBySlug = await tx.organization.findUnique({
+        where: {
+          slug: slug.value,
+        },
       });
-    }),
+
+      if (existBySlug) {
+        slug.addSuffix();
+      }
+
+      const organization = await tx.organization.create({
+        data: {
+          name,
+          description,
+          imageUrl,
+          slug: slug.value,
+        },
+      });
+
+      const ownerRole = await tx.role.create({
+        data: {
+          name: "Owner",
+          description: "Full access to this organization",
+          organizationId: organization.id,
+          isOwner: true,
+        },
+      });
+
+      const permissions = await tx.permission.findMany();
+      await tx.rolePermission.createMany({
+        data: permissions.map((p) => ({
+          roleId: ownerRole.id,
+          permissionId: p.id,
+        })),
+      });
+
+      await tx.organizationMember.create({
+        data: {
+          userId,
+          organizationId: organization.id,
+          roleId: ownerRole.id,
+        },
+      });
+
+      return organization;
+    });
+  }),
 } satisfies TRPCRouterRecord;
