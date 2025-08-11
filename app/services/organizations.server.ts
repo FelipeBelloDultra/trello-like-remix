@@ -84,6 +84,7 @@ export const organizationsRouter = {
       ...(grouped.member.length > 0 ? [{ isOwner: false, organizations: grouped.member }] : []),
     ];
   }),
+
   createOrganization: protectedProcedure.input(createOrganizationSchema).mutation(async ({ ctx, input }) => {
     const userId = ctx.user.id;
 
