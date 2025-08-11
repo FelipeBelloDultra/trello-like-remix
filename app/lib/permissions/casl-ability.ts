@@ -17,8 +17,6 @@ export function defineAbilitiesFor(permissions: string[]): AppAbility {
     const subject = (subjectRaw.charAt(0).toUpperCase() + subjectRaw.slice(1)) as Subjects;
     const action = actionRaw as Actions;
 
-    console.log({ subject, action });
-
     if (arrayOfActions.includes(action) && arrayOfSubjects.includes(subject)) {
       can(action, subject);
     }
