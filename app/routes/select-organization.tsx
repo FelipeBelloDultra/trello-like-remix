@@ -7,7 +7,7 @@ import type { Route } from "./+types/select-organization";
 
 export async function loader(args: Route.LoaderArgs) {
   const api = await caller(args);
-  const organization = await api.organizations.findOneBySlugAndMemberId({
+  const organization = await api.organizations.findBySlugAndMemberId({
     organizationSlug: args.params.organizationSlug,
   });
 

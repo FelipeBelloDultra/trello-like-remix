@@ -11,7 +11,7 @@ import { useTRPC } from "~/lib/trpc/react";
 
 export const LayoutHeader = memo(function LayoutHeader() {
   const trpc = useTRPC();
-  const { data, isPending, error } = useQuery(trpc.organizations.listAllByUserId.queryOptions());
+  const { data, isPending, error } = useQuery(trpc.organizations.fetchAllByUserId.queryOptions());
   const { currentSlug } = useStore(
     useShallow((state) => ({
       currentSlug: state.organization.currentSlug,

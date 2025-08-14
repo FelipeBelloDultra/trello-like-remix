@@ -21,9 +21,9 @@ export function CreateOrganizationForm() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { mutate, isPending } = useMutation(
-    trpc.organizations.createOrganization.mutationOptions({
+    trpc.organizations.create.mutationOptions({
       onSuccess({ slug: orgSlug }) {
-        queryClient.invalidateQueries(trpc.organizations.listAllByUserId.queryOptions());
+        queryClient.invalidateQueries(trpc.organizations.fetchAllByUserId.queryOptions());
         navigate(`/select-organization/${orgSlug}`);
       },
       onError(error) {

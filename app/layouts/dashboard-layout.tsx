@@ -44,7 +44,7 @@ export async function loader(args: Route.LoaderArgs) {
 
   try {
     const api = await caller(args);
-    const { role } = await api.organizationMember.getMemberRoleByOrganization();
+    const { role } = await api.organizations.members.findRoleByOrganizationId();
 
     const ability = defineAbilitiesFor(role.permissions);
     const requiredAbilities = findAbilitiesByPath(currentPath);
