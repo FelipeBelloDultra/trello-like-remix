@@ -73,6 +73,9 @@ model Role {
   isOwner        Boolean @default(false) @map("is_owner")
   organizationId String  @map("organization_id")
 
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
   organization Organization         @relation(fields: [organizationId], references: [id])
   permissions  RolePermission[]
   members      OrganizationMember[]
@@ -114,6 +117,9 @@ model OrganizationMember {
   userId         String       @map("user_id")
   organizationId String       @map("organization_id")
   roleId         String       @map("role_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   tasks    Task[]
   comments Comment[]
