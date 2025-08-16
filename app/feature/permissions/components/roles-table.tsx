@@ -5,12 +5,11 @@ import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
 
-import type { Permission } from "../models/permission";
 import type { Role } from "../models/role";
 
 interface RolesTableProps {
   roles: Array<Role>;
-  onSeeRolePermissionsClick: (permissions: Permission[]) => void;
+  onSeeRolePermissionsClick: (role: Role) => void;
 }
 
 const columnHelper = createColumnHelper<Role>();
@@ -45,7 +44,7 @@ export function RolesTable({ roles: data, onSeeRolePermissionsClick }: RolesTabl
     columnHelper.accessor("permissions", {
       header: "Details",
       cell: ({ row }) => (
-        <Button variant="outline" size="sm" onClick={() => onSeeRolePermissionsClick(row.getValue("permissions"))}>
+        <Button variant="outline" size="sm" onClick={() => onSeeRolePermissionsClick(row.original)}>
           <Eye />
           See details
         </Button>
