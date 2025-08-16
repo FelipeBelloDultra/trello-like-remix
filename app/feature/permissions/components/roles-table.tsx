@@ -1,5 +1,5 @@
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { Eye } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
@@ -9,12 +9,14 @@ import type { Role } from "../models/role";
 
 interface RolesTableProps {
   roles: Array<Role>;
+  currentSorting?: { orderBy: "name" | "createdAt"; sort: "asc" | "desc" } | null;
   onSeeRolePermissionsClick: (role: Role) => void;
+  onSortChange: (orderBy: "name" | "createdAt", sort: "asc" | "desc") => void;
 }
 
 const columnHelper = createColumnHelper<Role>();
 
-export function RolesTable({ roles: data, onSeeRolePermissionsClick }: RolesTableProps) {
+export function RolesTable({ roles: data, onSeeRolePermissionsClick, onSortChange, currentSorting }: RolesTableProps) {
   const columns = [
     columnHelper.display({
       id: "select",
@@ -34,7 +36,19 @@ export function RolesTable({ roles: data, onSeeRolePermissionsClick }: RolesTabl
       ),
     }),
     columnHelper.accessor("name", {
-      header: "Name",
+      header: () => {
+        const isSorted = currentSorting?.orderBy === "name" ? currentSorting.sort : null;
+        return (
+          <div
+            className="flex items-center gap-1 cursor-pointer select-none font-medium text-sm"
+            onClick={() => onSortChange("name", isSorted === "asc" ? "desc" : "asc")}
+          >
+            Name
+            {isSorted === "asc" && <ArrowUp size={16} />}
+            {isSorted === "desc" && <ArrowDown size={16} />}
+          </div>
+        );
+      },
       cell: ({ row }) => <div className="font-medium">{row.getValue("name")}</div>,
     }),
     columnHelper.accessor("description", {
@@ -50,12 +64,29 @@ export function RolesTable({ roles: data, onSeeRolePermissionsClick }: RolesTabl
         </Button>
       ),
     }),
+    columnHelper.accessor("createdAt", {
+      header: () => {
+        const isSorted = currentSorting?.orderBy === "createdAt" ? currentSorting.sort : null;
+        return (
+          <div
+            className="flex items-center gap-1 cursor-pointer select-none font-medium text-sm"
+            onClick={() => onSortChange("createdAt", isSorted === "asc" ? "desc" : "asc")}
+          >
+            Created At
+            {isSorted === "asc" && <ArrowUp size={16} />}
+            {isSorted === "desc" && <ArrowDown size={16} />}
+          </div>
+        );
+      },
+      cell: ({ row }) => <div className="font-medium">{new Date(row.getValue("createdAt")).toLocaleDateString()}</div>,
+    }),
   ];
 
   const table = useReactTable({
-    getCoreRowModel: getCoreRowModel(),
     data,
     columns,
+    getCoreRowModel: getCoreRowModel(),
+    manualSorting: true, // disables internal sorting
   });
 
   return (
@@ -64,13 +95,11 @@ export function RolesTable({ roles: data, onSeeRolePermissionsClick }: RolesTabl
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
-              {headerGroup.headers.map((header) => {
-                return (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
-                );
-              })}
+              {headerGroup.headers.map((header) => (
+                <TableHead key={header.id}>
+                  {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                </TableHead>
+              ))}
             </TableRow>
           ))}
         </TableHeader>
