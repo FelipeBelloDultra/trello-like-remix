@@ -38,6 +38,11 @@ export const createRoleService = protectedProcedure
       throw new TRPCError({ code: "CONFLICT", message: "A role with this name already exists" });
     }
 
+    const isAllPermissionsDifferents = new Set(permissionsId).size === permissionsId.length;
+    if (!isAllPermissionsDifferents) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "Some permissions are invalid" });
+    }
+
     const foundPermissions = await db.permission.findMany({
       where: { id: { in: permissionsId } },
     });
