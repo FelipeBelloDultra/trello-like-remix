@@ -3,4 +3,5 @@ export interface Permission {
   action: string;
   description: string | null;
   name: string;
+  scope: string;
 }

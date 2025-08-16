@@ -90,6 +90,7 @@ model Permission {
   name        String
   action      String  @unique
   description String?
+  scope       String
 
   rolePermissions RolePermission[]
 
