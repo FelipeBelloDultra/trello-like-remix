@@ -29,8 +29,16 @@ export const fetchOrganizationRolesService = protectedProcedure.query(async ({ c
         },
       },
     },
-    orderBy: { name: "asc" },
+    orderBy: { createdAt: "desc" },
   });
 
-  return roles;
+  return roles.map((role) => ({
+    id: role.id,
+    name: role.name,
+    description: role.description,
+    isOwner: role.isOwner,
+    createdAt: role.createdAt,
+    updatedAt: role.updatedAt,
+    permissions: role.permissions.map((rp) => rp.permission),
+  }));
 });
